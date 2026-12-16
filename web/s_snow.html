@@ -1,0 +1,639 @@
+<!doctype html><html><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<!--CFG--><style>html,body{touch-action:none;overscroll-behavior:none}</style><script>(function(){var A=window.AudioContext||window.webkitAudioContext;if(!A)return;var L=[];function W(o){try{var P=window.parent;if(P!==window&&P.__AC0){L.push(P.__AC0);return P.__AC0}}catch(e){}var c=o?new A(o):new A();L.push(c);return c}W.prototype=A.prototype;window.AudioContext=window.webkitAudioContext=W;function r(){L.forEach(function(c){if(c.state==="suspended")c.resume().catch(function(){})})}["pointerdown","touchstart","touchend","mousedown","keydown","click"].forEach(function(e){window.addEventListener(e,r,true)});setInterval(r,500);})();</script><script>window.CFG=window.CFG||{};(function(){try{var P=AudioNode.prototype,oc=P.connect,M=new WeakMap();P.connect=function(d){if(d&&typeof AudioDestinationNode!=='undefined'&&d instanceof AudioDestinationNode){var c=d.context,m=M.get(c);if(!m){m=c.createGain();m.gain.value=.5;var k=c.createDynamicsCompressor();k.threshold.value=-16;k.knee.value=6;k.ratio.value=14;k.attack.value=.002;k.release.value=.15;var ws=c.createWaveShaper(),cv=new Float32Array(1024);for(var i=0;i<1024;i++){var x=i/511.5-1;cv[i]=.45*Math.tanh(1.3*x)/Math.tanh(1.3*x);}ws.curve=cv;oc.call(m,k);oc.call(k,ws);oc.call(ws,d);M.set(c,m);}if(this!==m){var a=[].slice.call(arguments);a[0]=m;return oc.apply(this,a);}}return oc.apply(this,arguments);};}catch(e){}})();window.__shown=!(window.parent!==window&&(/[?&]pre=1/.test(location.search)||(window.CFG&&CFG._pre)));window.__sq=[];(function(){var R=0.8,st=window.setTimeout;window.setTimeout=function(f,d){var a=[].slice.call(arguments);a[1]=(+d||0)*R;return st.apply(window,a);};var an=Element.prototype.animate;Element.prototype.animate=function(){var x=an.apply(this,arguments);try{x.playbackRate=1/R;}catch(e){}return x;};})();window.progVis=function(v){try{if(window.parent!==window)parent.postMessage({prog:v},'*')}catch(e){}};window.wsp=function(t,ms){if(!/敲可爱/.test(t))return;if(window.parent===window)return;window.onShow(function(){try{parent.postMessage({wsp:t,ms:ms||0},'*')}catch(e){}});};window.onShow=function(f){if(window.__shown)setTimeout(f,0);else window.__sq.push(f);};addEventListener('message',function(e){if(e.data&&e.data.show&&!window.__shown){window.__shown=true;window.__sq.splice(0).forEach(function(f){try{f()}catch(x){}});}});if(window.parent!==window){document.documentElement.classList.add('embed');window.segDone=function(){if(window.__sd)return;window.__sd=1;try{parent.postMessage({segdone:1},'*')}catch(e){}};try{Object.defineProperty(window,'innerHeight',{configurable:true,get:function(){return document.documentElement.clientHeight+600;}});}catch(e){}}</script>
+<style>.embed body{padding:0!important;margin:0!important;background:#bfe0f6!important;overflow:hidden}.embed .bar,.embed h1,.embed h2,.embed .tip,.embed #tabs,.embed [role=group],.embed .prog2,.embed .titles,.embed .covers{display:none!important}.embed .wrap{max-width:none!important;gap:0!important;margin:0!important;padding:0!important}.embed .stage{border-radius:0!important;box-shadow:none!important;max-height:none!important}.embed *{cursor:url(f15/hand2.webp) 23 1,pointer!important}</style></head><body>
+<title>雪地 · 两卷回忆</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="stylesheet" href="fonts/lc.css" media="print" onload="this.media='all'">
+<style>
+@font-face{font-family:'Caveat Brush';src:url(fonts/hand/caveat-brush.woff2) format('woff2');font-display:block}
+:root{
+  --bg:#eef6fc; --fg:#1c3552; --soft:#54718f; --line:#c9dcee; --card:#fbfdff;
+  --accent:#2f6fb5; --accent-ink:#ffffff;
+  --ui:-apple-system,BlinkMacSystemFont,"PingFang SC","Hiragino Sans GB","Noto Sans SC","Microsoft YaHei",sans-serif;
+  --hand:"Long Cang","Kaiti SC","STKaiti","KaiTi",cursive;
+  --en:"Caveat Brush","Long Cang",cursive;
+  --ink:#1c3a5e; --amber:#ffb84d; --coral:#e2573f;
+}
+@media (prefers-color-scheme: dark){
+  :root:not([data-theme="light"]){ --bg:#0f1a26; --fg:#e8f1fa; --soft:#9fb6cc; --line:#2b3d50; --card:#16242f; --accent:#8fc0f0; --accent-ink:#0e1c2b; color-scheme:dark; }
+}
+:root[data-theme="dark"]{ --bg:#0f1a26; --fg:#e8f1fa; --soft:#9fb6cc; --line:#2b3d50; --card:#16242f; --accent:#8fc0f0; --accent-ink:#0e1c2b; color-scheme:dark; }
+*,*::before,*::after{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--fg);font-family:var(--ui);padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px));padding-block:16px 32px}
+button{font-family:inherit}
+button:focus-visible{outline:3px solid var(--accent);outline-offset:3px}
+.wrap{max-width:1180px;margin:0 auto;display:flex;flex-direction:column;gap:12px}
+.bar{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+.bar h1{margin:0 12px 0 0;font-size:18px}
+.btn{border:0;border-radius:999px;padding:8px 16px;font-size:14px;font-weight:600;cursor:pointer;background:var(--accent);color:var(--accent-ink);margin-left:auto}
+.tip{margin:0;font-size:13px;color:var(--soft);line-height:1.6}
+.holder{width:100%;display:flex;justify-content:center}
+
+/* ---------- 舞台：固定 1600×900 设计稿，等比铺满 ---------- */
+.stage{position:relative;overflow:hidden;isolation:isolate;border-radius:10px;background:#bfe0f6;box-shadow:0 12px 30px rgba(20,50,90,.18);-webkit-user-select:none;user-select:none;-webkit-touch-callout:none;touch-action:none;cursor:default;height:450px}
+.embed .stage{position:fixed;inset:0;width:100%!important;height:100%!important}
+.vp{position:absolute;left:0;top:0;width:1600px;height:900px;transform-origin:0 0;overflow:hidden;background:#cfe7fa}
+.cam{position:absolute;left:0;top:0;width:1600px;height:1293px;transform-origin:0 0;will-change:transform}
+.pan{position:absolute;left:0;top:0;width:1600px;height:1293px;display:block;pointer-events:none;-webkit-user-drag:none}
+.frame{position:absolute;left:0;top:393px;width:1600px;height:900px;z-index:5}
+.soft{position:absolute;inset:0;pointer-events:none;z-index:2;background:
+  linear-gradient(180deg, rgba(18,58,104,.10) 0%, rgba(18,58,104,0) 16%, rgba(18,58,104,0) 80%, rgba(16,52,96,.20) 100%),
+  radial-gradient(120% 90% at 50% 46%, rgba(16,52,96,0) 62%, rgba(16,52,96,.20) 100%)}
+
+/* ---------- 雪花引导（世界坐标）：正常一片雪花的大小 ---------- */
+.flake{position:absolute;left:0;top:0;width:58px;height:58px;z-index:8;pointer-events:none;opacity:0;will-change:transform,left,top;filter:drop-shadow(0 0 11px rgba(190,232,255,.92)) drop-shadow(0 0 3px rgba(255,255,255,.92))}
+
+/* ---------- 世界层：手绘贴纸 / 物件 ---------- */
+.dood{position:absolute;pointer-events:none;z-index:6;color:#fff;filter:drop-shadow(0 1px 1.5px rgba(20,60,110,.5))}
+.dood svg{display:block;width:100%;height:auto;overflow:visible}
+
+/* 胶卷和录像带本来就躺在雪地上：不靠 .on 淡入，镜头落下来时它们自然进入画面 */
+.obj{position:absolute;border:0;background:none;padding:0;cursor:pointer;-webkit-tap-highlight-color:transparent;z-index:14;transform-origin:50% 64%;will-change:transform,opacity;transition:opacity .6s ease,filter .6s ease}
+.obj.gone{visibility:hidden}
+.obj .rollart,.obj .vhs{pointer-events:none}
+.obj .ring{position:absolute;left:-9%;top:-10%;width:118%;height:120%;pointer-events:none;opacity:0}
+.obj .ring svg{display:block;width:100%;height:100%;overflow:visible}
+.obj .ring ellipse{fill:none;stroke:var(--amber);stroke-width:3.6;stroke-linecap:round;stroke-dasharray:11 10}
+.obj.ringon .ring{opacity:1;animation:ringPulse 1.9s ease-in-out infinite}
+@keyframes ringPulse{0%,100%{transform:scale(.955) rotate(-2deg);opacity:.62}50%{transform:scale(1.045) rotate(1.6deg);opacity:1}}
+.obj .bob{display:block;will-change:transform}
+.obj.live .bob{animation:bob 3.6s ease-in-out infinite}
+@keyframes bob{0%,100%{transform:translateY(0) rotate(0deg)}50%{transform:translateY(-5px) rotate(-.8deg)}}
+.obj.dim{opacity:.62;filter:saturate(.82)}
+.obj{cursor:pointer}
+.obj.locked{cursor:default}
+
+/* 胶卷：直接用「拉胶卷」关卡里那只手绘胶卷罐 + 同一条胶片带 */
+#filmBtn{left:352px;top:592px;width:244px;height:214px}
+.rollart{position:relative;display:block;width:244px;height:214px}
+.rollart .can{position:absolute;left:2px;bottom:2px;width:124px;height:auto;transform:rotate(-6deg);transform-origin:50% 94%;
+  filter:drop-shadow(0 12px 13px rgba(18,58,104,.30));-webkit-user-drag:none}
+.rollart .out{position:absolute;left:104px;bottom:26px;width:132px;height:48px;transform:rotate(6.5deg);transform-origin:0 50%;
+  background:url('f/strip.webp') repeat-x center/ auto 100%;border-radius:3px;
+  filter:drop-shadow(0 9px 11px rgba(18,58,104,.26))}
+/* 录像带：和「回忆录像带」关卡那六盘同一套造型（雪景皮肤） */
+#tapeBtn{left:660px;top:624px;width:254px;height:170px}
+.vhs{position:relative;display:block;width:246px;height:135px;margin:20px 0 0 4px;border-radius:14px;
+  background:linear-gradient(152deg,#f9fdff 0%,#e3f1fc 55%,#c7ddf1 100%);
+  box-shadow:inset 0 1.5px 0 rgba(255,255,255,.88), inset 0 0 0 3px rgba(40,84,130,.38), 0 13px 16px rgba(18,58,104,.30)}
+.vhs .paper{position:absolute;left:3%;right:3%;top:2.5%;height:56%;border-radius:6px;
+  background:linear-gradient(transparent 0 44%, rgba(64,110,164,.24) 44% 46%, transparent 46% 68%, rgba(64,110,164,.24) 68% 70%, transparent 70%),
+    linear-gradient(180deg,#ffffff,#eaf4fd);
+  box-shadow:inset 0 0 0 1.5px rgba(90,132,180,.28)}
+.vhs .lab{position:absolute;left:7%;top:5%;font-family:var(--hand);font-size:36px;line-height:1.1;color:#1f3c5c;letter-spacing:.02em}
+.vhs .en{position:absolute;left:7.5%;top:31%;font-family:var(--en);font-size:17px;line-height:1;color:#5d7d9d;letter-spacing:.04em}
+.vhs .win{position:absolute;left:0;right:0;bottom:5%;height:32%;display:flex;align-items:center;justify-content:space-around;padding:0 15%}
+.vhs .win i{position:relative;width:21%;aspect-ratio:1;border-radius:50%;background:radial-gradient(circle at 36% 32%,#3a5c86,#12233c 68%);box-shadow:inset 0 1px 2px rgba(200,226,250,.35)}
+.vhs .win i::after{content:"";position:absolute;left:50%;top:50%;width:24%;aspect-ratio:1;border-radius:50%;transform:translate(-50%,-50%);background:#cfe4f7}
+.vhs .win::after{content:"";width:2.5%;align-self:stretch;background:rgba(40,84,130,.35)}
+.vhs .badge{position:absolute;left:-7px;top:-11px;width:31px;height:31px;border-radius:50%;display:flex;align-items:center;justify-content:center;
+  background:radial-gradient(circle at 35% 30%,#ef7c62,#cf4f36 65%,#9e3520);color:#fff6ea;font-family:var(--hand);font-size:18px;box-shadow:0 3px 7px rgba(10,24,44,.42)}
+.vhs .washi{position:absolute;left:56%;top:-9px;width:23%;height:19px;border-radius:3px;transform:rotate(8deg);pointer-events:none;
+  background:repeating-linear-gradient(135deg,rgba(255,255,255,.22) 0 2px,rgba(255,255,255,0) 2px 5px),linear-gradient(180deg,rgba(238,128,104,.94),rgba(214,92,70,.94));
+  box-shadow:0 2px 5px rgba(10,24,44,.40);
+  -webkit-mask-image:linear-gradient(90deg,transparent 0,#000 4%,#000 96%,transparent 100%);mask-image:linear-gradient(90deg,transparent 0,#000 4%,#000 96%,transparent 100%)}
+.vhs .washi.b{left:22%;top:-6px;transform:rotate(-9deg);
+  background:repeating-linear-gradient(135deg,rgba(255,255,255,.25) 0 2px,rgba(255,255,255,0) 2px 5px),linear-gradient(180deg,rgba(168,210,246,.95),rgba(126,176,226,.95))}
+/* 针织小袋 */
+.pouch{position:absolute;left:548px;top:636px;width:124px;height:152px;z-index:13;pointer-events:none;opacity:0;transform:translateY(16px) scale(.92);transform-origin:50% 90%;transition:opacity .5s ease,transform .6s cubic-bezier(.2,.9,.3,1.2)}
+.pouch.on{opacity:1;transform:none}
+.pouch svg{display:block;width:100%;height:auto;overflow:visible;filter:drop-shadow(0 10px 12px rgba(18,58,104,.28))}
+.pouch.gulp .bshape{animation:gulp .56s cubic-bezier(.3,1.3,.4,1)}
+@keyframes gulp{0%{transform:scale(1,1)}35%{transform:scale(1.14,.84)}68%{transform:scale(.93,1.1)}100%{transform:scale(1,1)}}
+
+/* 手写贴纸标签（和纸胶带感） */
+.tag{position:absolute;z-index:16;pointer-events:none;font-family:var(--hand);font-size:31px;line-height:1.1;color:#1f3c5c;white-space:nowrap;
+  padding:5px 16px 3px;border-radius:5px;background:linear-gradient(180deg,rgba(255,251,238,.96),rgba(255,243,214,.94));
+  box-shadow:0 3px 9px rgba(18,58,104,.25), inset 0 0 0 1px rgba(255,255,255,.6);
+  opacity:0;transform:translateY(8px) rotate(var(--r,0deg)) scale(.94);transition:opacity .45s ease,transform .5s cubic-bezier(.2,.9,.3,1.2)}
+.tag::before{content:"";position:absolute;left:8%;right:8%;bottom:5px;height:2px;border-radius:2px;background:linear-gradient(90deg,rgba(226,87,63,0),rgba(226,87,63,.55) 18%,rgba(226,87,63,.55) 82%,rgba(226,87,63,0))}
+.tag.on{opacity:1;transform:rotate(var(--r,0deg))}
+.tag.ghost{background:linear-gradient(180deg,rgba(240,248,255,.9),rgba(222,239,253,.88));color:#3d6187}
+.tag.ghost::before{background:none}
+#rollTag{left:350px;top:548px;--r:-5deg}
+#tapeTag{left:664px;top:586px;--r:-3deg}
+#pouchTag{left:498px;top:580px;--r:-4deg}
+
+/* 手绘箭头 */
+.arrow{position:absolute;z-index:15;pointer-events:none;color:#fff;opacity:0;transition:opacity .4s ease}
+.arrow svg{display:block;width:100%;height:auto;overflow:visible;filter:drop-shadow(0 2px 6px rgba(18,58,104,.5))}
+.arrow.on{opacity:1}
+.arrow.on path{animation:draw .7s cubic-bezier(.3,.7,.3,1) both}
+.arrow.on path+path{animation-delay:.32s}
+.arrow path{stroke-dasharray:1;stroke-dashoffset:1}
+@keyframes draw{to{stroke-dashoffset:0}}
+#arrowRoll{left:528px;top:596px;width:86px;height:78px}
+#arrowTape{left:868px;top:588px;width:78px;height:70px}
+
+/* 贴纸粒子（落点闪光） */
+.spark{position:absolute;z-index:17;pointer-events:none;color:#fff;will-change:transform,opacity}
+
+/* ---------- 提示层（视口坐标） ---------- */
+.ui{position:absolute;inset:0;z-index:30;pointer-events:none}
+.prompt{position:absolute;left:0;right:0;bottom:24px;margin:0;text-align:center;opacity:0;transform:translateY(12px);transition:opacity .55s ease,transform .6s cubic-bezier(.2,.8,.3,1)}
+.prompt.on{opacity:1;transform:none}
+.prompt .pm{display:inline-block;font-family:var(--hand);font-size:44px;line-height:1.1;color:#fff;letter-spacing:.03em;text-shadow:0 2px 0 rgba(22,66,116,.62),0 4px 18px rgba(14,52,98,.82),0 0 34px rgba(14,52,98,.45)}
+.prompt .ps{display:block;margin-top:1px;font-family:var(--en);font-size:24px;line-height:1.1;color:#e6f4ff;letter-spacing:.05em;text-shadow:0 1px 8px rgba(14,52,98,.85)}
+.note{position:absolute;left:50%;top:74%;transform:translate(-50%,10px) scale(.96);font-family:var(--hand);font-size:31px;line-height:1.15;color:#1f3c5c;white-space:nowrap;padding:8px 26px 6px;border-radius:999px;background:rgba(255,252,242,.94);box-shadow:0 6px 20px rgba(14,52,98,.3), inset 0 0 0 1.5px rgba(255,255,255,.7);opacity:0;transition:opacity .35s ease,transform .4s cubic-bezier(.2,.9,.3,1.2);max-width:92%}
+.note.on{opacity:1;transform:translate(-50%,0) scale(1)}
+.flash{position:absolute;inset:0;z-index:40;pointer-events:none;opacity:0;background:radial-gradient(130% 130% at var(--fx,42%) var(--fy,70%), #ffffff 0%, #f0f9ff 40%, #cbe8ff 78%, #b6dcfa 100%)}
+.mask{position:absolute;inset:0;z-index:45;pointer-events:none;background:linear-gradient(180deg,#2f80cf 0%,#6aa9e0 46%,#cfe8fb 100%);opacity:0}
+
+/* 环境雪点（视口坐标，挂在世界之上、UI 之下） */
+.amb{position:absolute;inset:0;z-index:20;pointer-events:none;overflow:hidden}
+.amb i{position:absolute;border-radius:50%;background:radial-gradient(circle,#fff 0%,rgba(255,255,255,.85) 45%,rgba(255,255,255,0) 72%);opacity:0;animation:ambFall linear infinite}
+@keyframes ambFall{0%{transform:translate3d(0,-8%,0);opacity:0}12%{opacity:.9}88%{opacity:.75}100%{transform:translate3d(var(--dx,30px),108%,0);opacity:0}}
+@media (prefers-reduced-motion: reduce){
+  .amb i,.obj.live .bob,.obj.ringon .ring{animation:none!important}
+  .prompt,.tag,.note,.pouch,.obj{transition:none!important}
+}
+</style>
+
+<div class="wrap">
+  <div class="bar">
+    <h1>雪地 · 两卷回忆</h1>
+    <button class="btn" id="again" type="button">重来</button>
+  </div>
+  <div class="holder"><div class="stage" id="stage">
+    <div class="vp" id="vp">
+      <div class="cam" id="cam">
+        <img class="pan" id="pan" alt="" src="snow/pan-v3.webp" draggable="false">
+        <!-- 天空里的手绘贴纸 -->
+        <div class="dood" id="dCloud1" style="left:150px;top:120px;width:212px;opacity:.92;color:#fff"><svg viewBox="0 0 200 110" fill="none" stroke="currentColor" stroke-width="4.5" stroke-linecap="round" stroke-linejoin="round"><path d="M46 88C22 88 10 72 14 56 18 40 34 34 46 40 50 20 72 10 90 18 104 4 134 8 142 28 164 22 186 38 182 58 192 66 188 86 168 88Z"/><path d="M54 58q7 8 14 0M86 48q7 8 14 0M118 56q7 8 14 0M66 72q7 8 14 0M102 70q7 8 14 0M140 68q7 8 14 0" stroke-width="3.3" opacity=".85"/></svg></div>
+        <div class="dood" id="dCloud2" style="left:1240px;top:64px;width:170px;opacity:.85"><svg viewBox="0 0 200 110" fill="none" stroke="currentColor" stroke-width="4.5" stroke-linecap="round" stroke-linejoin="round"><path d="M46 88C22 88 10 72 14 56 18 40 34 34 46 40 50 20 72 10 90 18 104 4 134 8 142 28 164 22 186 38 182 58 192 66 188 86 168 88Z"/><path d="M54 58q7 8 14 0M86 48q7 8 14 0M118 56q7 8 14 0M66 72q7 8 14 0M102 70q7 8 14 0M140 68q7 8 14 0" stroke-width="3.3" opacity=".85"/></svg></div>
+        <div class="dood" style="left:470px;top:150px;width:30px;color:#fff;opacity:.9"><svg viewBox="0 0 24 24"><path d="M12 0C13 8 16 11 24 12 16 13 13 16 12 24 11 16 8 13 0 12 8 11 11 8 12 0Z" fill="currentColor"/></svg></div>
+        <div class="dood" style="left:556px;top:312px;width:26px;color:#fff;opacity:.85"><svg viewBox="0 0 24 24"><path d="M12 0C13 8 16 11 24 12 16 13 13 16 12 24 11 16 8 13 0 12 8 11 11 8 12 0Z" fill="currentColor"/></svg></div>
+        <div class="dood" style="left:1046px;top:300px;width:20px;color:#ffe3a6;opacity:.9"><svg viewBox="0 0 24 24"><path d="M12 0C13 8 16 11 24 12 16 13 13 16 12 24 11 16 8 13 0 12 8 11 11 8 12 0Z" fill="currentColor"/></svg></div>
+        <div class="dood" style="left:1098px;top:238px;width:24px;color:#fff;opacity:.85"><svg viewBox="0 0 24 24"><path d="M12 0C13 8 16 11 24 12 16 13 13 16 12 24 11 16 8 13 0 12 8 11 11 8 12 0Z" fill="currentColor"/></svg></div>
+
+        <!-- 雪花引导 -->
+        <div class="flake" id="flake" aria-hidden="true"><svg viewBox="0 0 160 160"><defs><radialGradient id="flg" cx="50%" cy="50%" r="50%"><stop offset="0" stop-color="#ffffff" stop-opacity=".72"/><stop offset=".5" stop-color="#d9f1ff" stop-opacity=".2"/><stop offset="1" stop-color="#9fd8ff" stop-opacity="0"/></radialGradient></defs><circle cx="80" cy="80" r="76" fill="url(#flg)"/><g fill="none" stroke="#f6fcff" stroke-width="6.4" stroke-linecap="round" stroke-linejoin="round"><g id="fa"><path d="M80 80V16"/><path d="M80 44 63 28M80 44 97 28M80 64 67 52M80 64 93 52"/><path d="M80 16 72 24M80 16 88 24"/></g><use href="#fa" transform="rotate(60 80 80)"/><use href="#fa" transform="rotate(120 80 80)"/><use href="#fa" transform="rotate(180 80 80)"/><use href="#fa" transform="rotate(240 80 80)"/><use href="#fa" transform="rotate(300 80 80)"/><polygon points="80,62 95.6,71 95.6,89 80,98 64.4,89 64.4,71" stroke-width="5"/></g><circle cx="80" cy="80" r="6.5" fill="#fff"/></svg></div>
+
+        <div class="frame" id="frame">
+          <!-- 手绘贴纸 -->
+          <div class="dood" style="left:96px;top:238px;width:120px;color:#fff;opacity:.8;transform:rotate(24deg)"><svg viewBox="0 0 120 60" fill="none" stroke="currentColor" stroke-width="3.2" stroke-linecap="round" stroke-dasharray="0.1 9.5"><path d="M6 44C26 10 58 8 72 26S96 52 114 20"/></svg></div>
+          <div class="dood" style="left:1180px;top:300px;width:110px;color:#fff;opacity:.72;transform:rotate(-18deg)"><svg viewBox="0 0 120 60" fill="none" stroke="currentColor" stroke-width="3.2" stroke-linecap="round" stroke-dasharray="0.1 9.5"><path d="M6 44C26 10 58 8 72 26S96 52 114 20"/></svg></div>
+          <div class="dood" style="left:286px;top:470px;width:26px;color:#fff;opacity:.92"><svg viewBox="0 0 24 24"><path d="M12 0C13 8 16 11 24 12 16 13 13 16 12 24 11 16 8 13 0 12 8 11 11 8 12 0Z" fill="currentColor"/></svg></div>
+          <div class="dood" style="left:598px;top:560px;width:34px;color:#ffd88a;opacity:.95"><svg viewBox="0 0 24 24"><path d="M12 0C13 8 16 11 24 12 16 13 13 16 12 24 11 16 8 13 0 12 8 11 11 8 12 0Z" fill="currentColor"/></svg></div>
+          <div class="dood" style="left:606px;top:824px;width:24px;color:#fff;opacity:.85"><svg viewBox="0 0 24 24"><path d="M12 0C13 8 16 11 24 12 16 13 13 16 12 24 11 16 8 13 0 12 8 11 11 8 12 0Z" fill="currentColor"/></svg></div>
+          <div class="dood" style="left:956px;top:742px;width:28px;color:#ffd88a;opacity:.95"><svg viewBox="0 0 24 24"><path d="M12 0C13 8 16 11 24 12 16 13 13 16 12 24 11 16 8 13 0 12 8 11 11 8 12 0Z" fill="currentColor"/></svg></div>
+          <div class="dood" style="left:736px;top:822px;width:22px;color:#fff;opacity:.9"><svg viewBox="0 0 24 24"><path d="M12 0C13 8 16 11 24 12 16 13 13 16 12 24 11 16 8 13 0 12 8 11 11 8 12 0Z" fill="currentColor"/></svg></div>
+          <div class="dood" style="left:126px;top:400px;width:54px;color:#fff;opacity:.85"><svg viewBox="0 0 40 40" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><g transform="translate(20 20)"><path d="M0-15V15M-13-7.5 13 7.5M-13 7.5 13-7.5"/><path d="M0-9-4-13M0-9 4-13M0 9-4 13M0 9 4 13M-7.8-1.5-13.3-3.3M-7.8 1.5-13.3 3.3M7.8-1.5 13.3-3.3M7.8 1.5 13.3 3.3"/></g></svg></div>
+          <div class="dood" style="left:1092px;top:392px;width:46px;color:#fff;opacity:.8"><svg viewBox="0 0 40 40" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><g transform="translate(20 20)"><path d="M0-15V15M-13-7.5 13 7.5M-13 7.5 13-7.5"/><path d="M0-9-4-13M0-9 4-13M0 9-4 13M0 9 4 13M-7.8-1.5-13.3-3.3M-7.8 1.5-13.3 3.3M7.8-1.5 13.3-3.3M7.8 1.5 13.3 3.3"/></g></svg></div>
+          <div class="dood" style="left:1476px;top:520px;width:50px;color:#fff;opacity:.85"><svg viewBox="0 0 40 40" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><g transform="translate(20 20)"><path d="M0-15V15M-13-7.5 13 7.5M-13 7.5 13-7.5"/><path d="M0-9-4-13M0-9 4-13M0 9-4 13M0 9 4 13M-7.8-1.5-13.3-3.3M-7.8 1.5-13.3 3.3M7.8-1.5 13.3-3.3M7.8 1.5 13.3 3.3"/></g></svg></div>
+          <div class="dood" style="left:1508px;top:150px;width:64px;opacity:.95"><svg viewBox="0 0 70 60" fill="none" stroke="#fff" stroke-width="3.4" stroke-linecap="round" stroke-linejoin="round"><path d="M34 34C22 14 10 12 6 14 10 24 16 34 34 34Z" fill="rgba(255,255,255,.16)"/><path d="M36 34C48 14 60 12 64 14 60 24 54 34 36 34Z" fill="rgba(255,255,255,.16)"/><path d="M35 36C28 42 16 50 12 52 22 48 32 44 35 36Z" fill="rgba(255,255,255,.16)"/><circle cx="35" cy="36" r="4.6" fill="#e2573f" stroke="none"/><circle cx="26" cy="40" r="3.8" fill="#e2573f" stroke="none"/><circle cx="44" cy="40" r="3.8" fill="#e2573f" stroke="none"/></svg></div>
+          <!-- 冬青藤蔓 -->
+          <div class="dood" style="left:1112px;top:760px;width:220px;opacity:.9;transform:rotate(-3deg)"><svg viewBox="0 0 212 84" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"><path d="M6 62C30 24 58 72 86 50S134 12 162 36 192 66 206 28" stroke-width="3.2"/><g transform="translate(24 50) rotate(-64) scale(.92)"><path d="M0 0C9 -12 24 -13 34 -2 25 9 10 11 0 0Z" fill="rgba(255,255,255,.16)" stroke="currentColor" stroke-width="3" stroke-linejoin="round"/><path d="M5 0L26 -2" stroke="currentColor" stroke-width="2.2" opacity=".7"/></g><g transform="translate(50 58) rotate(22) scale(.86)"><path d="M0 0C9 -12 24 -13 34 -2 25 9 10 11 0 0Z" fill="rgba(255,255,255,.16)" stroke="currentColor" stroke-width="3" stroke-linejoin="round"/><path d="M5 0L26 -2" stroke="currentColor" stroke-width="2.2" opacity=".7"/></g><g transform="translate(76 50) rotate(-68) scale(.92)"><path d="M0 0C9 -12 24 -13 34 -2 25 9 10 11 0 0Z" fill="rgba(255,255,255,.16)" stroke="currentColor" stroke-width="3" stroke-linejoin="round"/><path d="M5 0L26 -2" stroke="currentColor" stroke-width="2.2" opacity=".7"/></g><g transform="translate(104 40) rotate(14) scale(.86)"><path d="M0 0C9 -12 24 -13 34 -2 25 9 10 11 0 0Z" fill="rgba(255,255,255,.16)" stroke="currentColor" stroke-width="3" stroke-linejoin="round"/><path d="M5 0L26 -2" stroke="currentColor" stroke-width="2.2" opacity=".7"/></g><g transform="translate(130 22) rotate(-48) scale(.86)"><path d="M0 0C9 -12 24 -13 34 -2 25 9 10 11 0 0Z" fill="rgba(255,255,255,.16)" stroke="currentColor" stroke-width="3" stroke-linejoin="round"/><path d="M5 0L26 -2" stroke="currentColor" stroke-width="2.2" opacity=".7"/></g><g transform="translate(158 32) rotate(26) scale(.86)"><path d="M0 0C9 -12 24 -13 34 -2 25 9 10 11 0 0Z" fill="rgba(255,255,255,.16)" stroke="currentColor" stroke-width="3" stroke-linejoin="round"/><path d="M5 0L26 -2" stroke="currentColor" stroke-width="2.2" opacity=".7"/></g><g transform="translate(184 46) rotate(-62) scale(.86)"><path d="M0 0C9 -12 24 -13 34 -2 25 9 10 11 0 0Z" fill="rgba(255,255,255,.16)" stroke="currentColor" stroke-width="3" stroke-linejoin="round"/><path d="M5 0L26 -2" stroke="currentColor" stroke-width="2.2" opacity=".7"/></g><circle cx="62" cy="38" r="4.2" fill="#e2573f" stroke="none"/><circle cx="116" cy="52" r="4" fill="#e2573f" stroke="none"/><circle cx="176" cy="24" r="4.2" fill="#e2573f" stroke="none"/></svg></div>
+          <!-- 毛线手套 -->
+          <div class="dood" style="left:1296px;top:600px;width:100px;opacity:.94;transform:rotate(3deg)"><svg viewBox="0 0 140 124" fill="none" stroke="currentColor" stroke-width="3.6" stroke-linecap="round" stroke-linejoin="round"><path d="M4 12C40 24 100 24 136 10" stroke-width="3" stroke-dasharray="0.1 8"/><g transform="translate(14 14) rotate(-7 26 52)"><path d="M26 22C26 16 29 13 26 9" stroke-width="3.2"/><path d="M10 22H42V34H10Z" fill="rgba(255,255,255,.18)"/><path d="M16 23V33M22 23V33M28 23V33M34 23V33" stroke-width="2.4" opacity=".8"/><path d="M12 34H40V78C40 95 32 105 26 105C20 105 12 95 12 82Z" fill="rgba(255,255,255,.16)"/><path d="M12 58C3 57 -2 66 1 73C3 80 10 82 12 78Z" fill="rgba(255,255,255,.16)"/><path d="M19 60l7-6 7 6M19 72l7-6 7 6M19 84l7-6 7 6" stroke-width="3" opacity=".85"/></g><g transform="translate(74 10) rotate(6 26 52)"><path d="M26 24C26 18 23 15 26 11" stroke-width="3.2"/><path d="M10 24H42V36H10Z" fill="rgba(255,255,255,.18)"/><path d="M16 25V35M22 25V35M28 25V35M34 25V35" stroke-width="2.4" opacity=".8"/><path d="M12 36H40V80C40 97 32 107 26 107C20 107 12 97 12 84Z" fill="rgba(255,255,255,.16)"/><path d="M40 60C49 59 54 68 51 75C49 82 42 84 40 80Z" fill="rgba(255,255,255,.16)"/><path d="M19 62l7-6 7 6M19 74l7-6 7 6M19 86l7-6 7 6" stroke-width="3" opacity=".85"/></g></svg></div>
+          <!-- 拐杖糖 -->
+          <div class="dood" style="left:1424px;top:628px;width:52px;opacity:.95;transform:rotate(8deg)"><svg viewBox="0 0 72 122" fill="none"><defs><mask id="hcane1"><path d="M26 112V42C26 16 54 14 54 38V52" stroke="#fff" stroke-width="17" stroke-linecap="round"/></mask></defs><g mask="url(#hcane1)"><rect x="0" y="0" width="72" height="122" fill="rgba(255,255,255,.22)"/><g stroke="#e2573f" stroke-width="5.4"><path d="M-78 126L14 20"/><path d="M-65 126L27 20"/><path d="M-52 126L40 20"/><path d="M-39 126L53 20"/><path d="M-26 126L66 20"/><path d="M-13 126L79 20"/><path d="M0 126L92 20"/><path d="M13 126L105 20"/><path d="M26 126L118 20"/><path d="M39 126L131 20"/><path d="M52 126L144 20"/><path d="M65 126L157 20"/><path d="M78 126L170 20"/><path d="M91 126L183 20"/><path d="M104 126L196 20"/><path d="M117 126L209 20"/><path d="M130 126L222 20"/><path d="M143 126L235 20"/><path d="M156 126L248 20"/><path d="M169 126L261 20"/></g></g><path d="M26 112V42C26 16 54 14 54 38V52" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" opacity=".5"/></svg></div>
+          <div class="dood" style="left:214px;top:726px;width:48px;opacity:.95;transform:rotate(8deg)"><svg viewBox="0 0 72 122" fill="none"><defs><mask id="hcane2"><path d="M26 112V42C26 16 54 14 54 38V52" stroke="#fff" stroke-width="17" stroke-linecap="round"/></mask></defs><g mask="url(#hcane2)"><rect x="0" y="0" width="72" height="122" fill="rgba(255,255,255,.22)"/><g stroke="#e2573f" stroke-width="5.4"><path d="M-78 126L14 20"/><path d="M-65 126L27 20"/><path d="M-52 126L40 20"/><path d="M-39 126L53 20"/><path d="M-26 126L66 20"/><path d="M-13 126L79 20"/><path d="M0 126L92 20"/><path d="M13 126L105 20"/><path d="M26 126L118 20"/><path d="M39 126L131 20"/><path d="M52 126L144 20"/><path d="M65 126L157 20"/><path d="M78 126L170 20"/><path d="M91 126L183 20"/><path d="M104 126L196 20"/><path d="M117 126L209 20"/><path d="M130 126L222 20"/><path d="M143 126L235 20"/><path d="M156 126L248 20"/><path d="M169 126L261 20"/></g></g><path d="M26 112V42C26 16 54 14 54 38V52" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" opacity=".5"/></svg></div>
+          <!-- 小雪人 -->
+          <div class="dood" style="left:104px;top:716px;width:78px;z-index:7"><svg viewBox="0 0 80 120"><g fill="none" stroke="#fff" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"><circle cx="40" cy="94" r="22" fill="rgba(255,255,255,.18)"/><circle cx="40" cy="58" r="16" fill="rgba(255,255,255,.18)"/><circle cx="40" cy="30" r="12" fill="rgba(255,255,255,.18)"/><path d="M24 72 6 62M8 62 2 56M8 62 3 68M56 72 74 62M72 62 78 56M72 62 77 68"/></g><path d="M40 34 54 38 40 42Z" fill="#f0993d" stroke="#d97b22" stroke-width="2" stroke-linejoin="round"/><circle cx="35" cy="27" r="2.2" fill="#22405f"/><circle cx="45" cy="27" r="2.2" fill="#22405f"/><path d="M28 46C36 52 46 52 54 46L55 54C46 60 34 60 27 54Z" fill="#e2573f"/><path d="M50 52C54 62 50 70 46 74L40 70C44 64 46 58 44 54Z" fill="#e2573f"/><circle cx="40" cy="76" r="2.2" fill="#22405f"/><circle cx="40" cy="88" r="2.2" fill="#22405f"/></svg></div>
+          <!-- 音符 -->
+          <div class="dood" style="left:956px;top:604px;width:42px;color:#fff;opacity:.92;transform:rotate(8deg)"><svg viewBox="0 0 60 70" fill="none" stroke="currentColor" stroke-width="3.6" stroke-linecap="round" stroke-linejoin="round"><path d="M22 52V14L50 8V46"/><ellipse cx="14" cy="54" rx="9" ry="7" fill="currentColor" stroke="none"/><ellipse cx="42" cy="48" rx="9" ry="7" fill="currentColor" stroke="none"/><path d="M22 22 50 16" stroke-width="5"/></svg></div>
+
+          <!-- 手写标签 -->
+          <div class="tag" id="rollTag">先打开这卷</div>
+          <div class="tag ghost" id="tapeTag">等会儿轮到你</div>
+          <div class="tag" id="pouchTag">收好了 ✓</div>
+
+          <!-- 手绘箭头 -->
+          <div class="arrow" id="arrowRoll"><svg viewBox="0 0 90 80" fill="none" stroke="currentColor" stroke-width="4.6" stroke-linecap="round" stroke-linejoin="round"><path pathLength="1" d="M80 8C58 8 30 28 24 66"/><path pathLength="1" d="M8 48L23 69L42 54"/></svg></div>
+          <div class="arrow" id="arrowTape"><svg viewBox="0 0 90 80" fill="none" stroke="currentColor" stroke-width="4.6" stroke-linecap="round" stroke-linejoin="round"><path pathLength="1" d="M12 8C34 8 60 28 66 66"/><path pathLength="1" d="M48 54L67 69L82 48"/></svg></div>
+
+          <!-- 针织小袋 -->
+          <div class="pouch" id="pouch"><svg viewBox="0 0 140 170"><ellipse cx="70" cy="158" rx="50" ry="9" fill="#1d4a7a" opacity=".28"/><g class="bshape" style="transform-origin:70px 150px"><path d="M40 52C20 78 14 108 24 132 32 152 50 158 70 158 90 158 108 152 116 132 126 108 120 78 100 52Z" fill="#f4c460" stroke="#a8701f" stroke-width="5" stroke-linejoin="round"/><path d="M52 64C42 92 42 122 52 150M70 62V154M88 64C98 92 98 122 88 150" stroke="#d99a33" stroke-width="5" fill="none" stroke-linecap="round" opacity=".85"/><path d="M60 72q5 12 0 24-5 12 0 24M80 72q-5 12 0 24 5 12 0 24" stroke="#ffe1a0" stroke-width="3" fill="none" stroke-linecap="round" opacity=".9"/><path d="M40 52C46 40 58 34 70 34 82 34 94 40 100 52 88 60 52 60 40 52Z" fill="#e9b04a" stroke="#a8701f" stroke-width="5" stroke-linejoin="round"/><ellipse cx="70" cy="33" rx="20" ry="6" fill="#8a5a1c"/><path d="M40 54C54 62 86 62 100 54" stroke="#d9523f" stroke-width="7" fill="none" stroke-linecap="round"/><path d="M100 55C110 62 114 74 108 82M100 55C112 56 124 60 126 68" stroke="#d9523f" stroke-width="5" fill="none" stroke-linecap="round"/><circle cx="100" cy="55" r="6" fill="#d9523f"/></g></svg></div>
+
+          <!-- 胶卷 -->
+          <button class="obj" id="filmBtn" type="button" aria-label="胶卷：点一下，先打开这卷胶片">
+            <span class="ring" aria-hidden="true"><svg viewBox="0 0 100 100" preserveAspectRatio="none"><ellipse cx="50" cy="50" rx="46" ry="42"/></svg></span>
+            <span class="bob"><span class="rollart"><img class="can" src="f/can.webp" alt="" draggable="false"><span class="out" aria-hidden="true"></span></span></span>
+          </button>
+
+          <!-- 回忆录像带 -->
+          <button class="obj dim locked" id="tapeBtn" type="button" aria-label="回忆录像带：稍后可以捡起它">
+            <span class="ring" aria-hidden="true"><svg viewBox="0 0 100 100" preserveAspectRatio="none"><ellipse cx="50" cy="50" rx="46" ry="42"/></svg></span>
+            <span class="bob"><span class="vhs"><span class="paper"></span><span class="badge">今</span><span class="lab">回忆</span><span class="en">Dec. 19</span><span class="win"><i></i><i></i></span><span class="washi"></span><span class="washi b"></span></span></span>
+          </button>
+        </div>
+      </div>
+      <div class="soft"></div>
+      <div class="amb" id="amb" aria-hidden="true"></div>
+      <div class="ui" id="ui">
+        <p class="prompt" id="prompt" aria-live="polite"><span class="pm" id="pmain"></span><span class="ps" id="psub"></span></p>
+        <div class="note" id="note" role="status"></div>
+      </div>
+      <div class="flash" id="flash" aria-hidden="true"></div>
+      <div class="mask" id="mask" aria-hidden="true"></div>
+    </div>
+  </div></div>
+  <p class="tip">视线先停在蓝天上，跟着一片晶状雪花慢慢落到雪地：雪地上躺着一卷胶片和一盘回忆录像带。先点开胶卷看照片；看完了回到雪地，把胶卷收进小袋子，再捡起录像带。电脑上也可以用 Tab 选中、回车确认。</p>
+</div>
+
+<script>
+(function(){
+"use strict";
+var $ = function(id){ return document.getElementById(id); };
+var stage = $("stage"), vp = $("vp"), cam = $("cam"), pan = $("pan"), frame = $("frame");
+var flake = $("flake"), flash = $("flash"), mask = $("mask"), prompt = $("prompt"), pmain = $("pmain"), psub = $("psub"), note = $("note");
+var filmBtn = $("filmBtn"), tapeBtn = $("tapeBtn"), pouch = $("pouch");
+var rollTag = $("rollTag"), tapeTag = $("tapeTag"), pouchTag = $("pouchTag"), arrowRoll = $("arrowRoll"), arrowTape = $("arrowTape");
+
+var W = 1600, H = 900, HW = 1293, F0 = HW - H;     /* 世界 1600×1293，雪景画面占下面 900 */
+var TS = 0.8;                                       /* 跟页面全局计时一致（setTimeout ×0.8） */
+var REDUCED = false; try { REDUCED = matchMedia("(prefers-reduced-motion: reduce)").matches; } catch(e) {}
+var HUB = { p2: false, solo: false, started: false };
+var ST = "boot";
+var CAM = { cx: 800, cy: F0 + 450, s: 1 };
+var raf = 0, noteT = 0, soloT = 0;
+var FILM = { x: 420, y: 706 };                      /* 物件在雪景画面里的中心（frame 坐标） */
+var TAPE = { x: 787, y: 711 };
+var POUCH = { x: 610, y: 668 };                     /* 小袋口 */
+var FL0 = { x: 806, y: 46 }, FL1 = { x: 430, y: 1010 };  /* 雪花：世界坐标起点 → 落点（胶卷罐上沿） */
+
+/* ---------- 声音：都很轻 ---------- */
+var AC = null;
+function ac(){ try { AC = AC || new (window.AudioContext || window.webkitAudioContext)(); if (AC.state === "suspended") AC.resume(); } catch(e) {} return AC; }
+function noise(dur, freq, qv, vol, type){
+  var a = ac(); if (!a) return; if (a.state !== "running") { try { a.resume(); } catch(e) {} }
+  try { var t = a.currentTime, n = Math.max(1, Math.floor(a.sampleRate * dur)), b = a.createBuffer(1, n, a.sampleRate), d = b.getChannelData(0);
+    for (var i = 0; i < n; i++) d[i] = (Math.random() * 2 - 1) * Math.pow(1 - i / n, 2);
+    var s = a.createBufferSource(); s.buffer = b, f = a.createBiquadFilter(); f.type = type || "bandpass"; f.frequency.value = freq; f.Q.value = qv;
+    var g = a.createGain(); g.gain.setValueAtTime(vol, t); g.gain.exponentialRampToValueAtTime(.0005, t + dur); s.connect(f); f.connect(g); g.connect(a.destination); s.start(t);
+  } catch(e) {}
+}
+function tone(freq, dur, vol, type, delay){
+  var a = ac(); if (!a) return;
+  try { var t = a.currentTime + (delay || 0), o = a.createOscillator(), g = a.createGain(); o.type = type || "sine"; o.frequency.setValueAtTime(freq, t);
+    g.gain.setValueAtTime(.0001, t); g.gain.linearRampToValueAtTime(vol, t + .025); g.gain.exponentialRampToValueAtTime(.0004, t + dur);
+    o.connect(g); g.connect(a.destination); o.start(t); o.stop(t + dur + .06);
+  } catch(e) {}
+}
+function sndLand(){ tone(784, .34, .03); tone(1175, .42, .024, "sine", .09); noise(.5, 2600, .6, .012, "highpass"); }
+function sndPick(){ noise(.16, 1300, .8, .035); tone(660, .2, .026, "sine", .04); tone(990, .24, .022, "sine", .12); }
+function sndTuck(){ noise(.1, 700, .9, .04, "lowpass"); tone(520, .18, .026, "sine", .05); tone(780, .22, .022, "sine", .13); }
+function sndTap(){ noise(.04, 1800, 1.2, .022); }
+function sndWhoosh(){ noise(1.2, 520, .35, .022, "lowpass"); }
+
+/* ---------- 镜头 ---------- */
+function camAt(cx, cy, s){
+  var hw = 800 / s, hh = 450 / s;
+  cx = Math.min(W - hw, Math.max(hw, cx)); cy = Math.min(HW - hh, Math.max(hh, cy));
+  CAM.cx = cx; CAM.cy = cy; CAM.s = s;
+  cam.style.transform = "translate(" + (800 - cx * s).toFixed(2) + "px," + (450 - cy * s).toFixed(2) + "px) scale(" + s.toFixed(4) + ")";
+}
+function frameToView(px, py){ /* frame 像素 → 视口比例（0..1） */
+  var wx = px, wy = F0 + py;
+  return [((wx - CAM.cx) * CAM.s + 800) / W, ((wy - CAM.cy) * CAM.s + 450) / H];
+}
+function setFlashOrigin(fx, fy){ flash.style.setProperty("--fx", (fx * 100).toFixed(1) + "%"); flash.style.setProperty("--fy", (fy * 100).toFixed(1) + "%"); }
+
+function fit(){
+  var sw = stage.clientWidth, sh = stage.clientHeight;
+  var k = Math.max(sw / W, sh / H);
+  vp.style.transform = "translate(" + ((sw - W * k) / 2).toFixed(2) + "px," + ((sh - H * k) / 2).toFixed(2) + "px) scale(" + k.toFixed(5) + ")";
+}
+function measure(){
+  if (window.parent === window) {
+    var w = stage.parentNode.clientWidth, maxH = Math.max(260, window.innerHeight - 150);
+    var h = Math.min(w * 9 / 16, maxH); w = h * 16 / 9;
+    stage.style.width = w + "px"; stage.style.height = h + "px";
+  }
+  fit();
+}
+window.addEventListener("resize", function(){ clearTimeout(window.__rz); window.__rz = setTimeout(function(){ measure(); }, 80); });
+
+/* ---------- 界面小工具 ---------- */
+function clearAnims(el){ try { el.getAnimations().forEach(function(a){ a.cancel(); }); } catch(e) {} }
+function on(el, c, v){ el.classList.toggle(c, !!v); }
+function setPrompt(main, sub){ pmain.textContent = main; psub.textContent = sub || ""; }
+function showNote(t, ms){
+  note.textContent = t; note.classList.add("on"); clearTimeout(noteT);
+  noteT = setTimeout(function(){ note.classList.remove("on"); }, ms || 2200);
+}
+function hideTag(el){ el.classList.remove("on"); }
+function hideArrow(el){ el.classList.remove("on"); }
+function ringOn(btn, v){ on(btn, "ringon", v); }
+
+/* ---------- 环境小雪点 ---------- */
+(function(){
+  var box = $("amb"), n = 16;
+  for (var i = 0; i < n; i++) {
+    var d = document.createElement("i"); var sz = 3 + Math.random() * 7;
+    d.style.left = (Math.random() * 100).toFixed(1) + "%";
+    d.style.width = d.style.height = sz.toFixed(1) + "px";
+    d.style.animationDuration = (9 + Math.random() * 10).toFixed(1) + "s";
+    d.style.animationDelay = (-Math.random() * 16).toFixed(1) + "s";
+    d.style.setProperty("--dx", ((Math.random() * 2 - 1) * 70).toFixed(0) + "px");
+    d.style.opacity = ".0";
+    box.appendChild(d);
+  }
+})();
+
+/* ---------- 落点闪光 ---------- */
+function landSpark(){
+  var wx = 430, wy = 1016;
+  var cols = ["#ffffff", "#ffe3a6", "#ffffff", "#d9f1ff", "#ffffff", "#ffd88a"];
+  for (var i = 0; i < 6; i++) {
+    var sp = document.createElement("div"); sp.className = "spark";
+    sp.style.left = wx + "px"; sp.style.top = wy + "px"; sp.style.width = "22px"; sp.style.height = "22px"; sp.style.margin = "-11px 0 0 -11px"; sp.style.color = cols[i];
+    sp.innerHTML = '<svg viewBox="0 0 24 24" style="width:100%;height:100%;overflow:visible"><path d="M12 0C13 8 16 11 24 12 16 13 13 16 12 24 11 16 8 13 0 12 8 11 11 8 12 0Z" fill="currentColor"/></svg>';
+    cam.appendChild(sp);
+    var a = (i / 6) * Math.PI * 2 + .4, d = 34 + (i % 3) * 16;
+    sp.animate([{ transform: "translate(-50%,-50%) scale(.2) rotate(0deg)", opacity: 1 }, { transform: "translate(calc(-50% + " + (Math.cos(a) * d).toFixed(1) + "px), calc(-50% + " + (Math.sin(a) * d).toFixed(1) + "px)) scale(1.15) rotate(90deg)", opacity: 1, offset: .45 }, { transform: "translate(calc(-50% + " + (Math.cos(a) * d * 1.5).toFixed(1) + "px), calc(-50% + " + (Math.sin(a) * d * 1.5 + 18).toFixed(1) + "px)) scale(.1) rotate(160deg)", opacity: 0 }], { duration: 760, delay: i * 26, easing: "cubic-bezier(.2,.7,.3,1)", fill: "both" }).onfinish = (function(el){ return function(){ el.remove(); }; })(sp);
+  }
+}
+
+/* ---------- 物件复位 ---------- */
+function resetObjects(){
+  clearAnims(filmBtn); clearAnims(tapeBtn);
+  filmBtn.classList.remove("gone"); filmBtn.classList.add("locked"); ringOn(filmBtn, false);
+  tapeBtn.classList.remove("gone"); ringOn(tapeBtn, false);
+  tapeBtn.classList.add("dim", "locked");
+  filmBtn.style.transform = ""; tapeBtn.style.transform = "";
+  clearTimeout(soloT);
+  pouch.classList.remove("on", "gulp");
+  hideTag(rollTag); hideTag(tapeTag); hideTag(pouchTag);
+  hideArrow(arrowRoll); hideArrow(arrowTape);
+  on(prompt, "on", false); note.classList.remove("on"); clearTimeout(noteT);
+}
+
+/* ---------- 第一阶段：蓝天 → 雪花引路 → 落到雪地 ---------- */
+/* 雪花屏幕尺寸恒定：抵消镜头拉远，让它始终是「一片正常大小的雪花」 */
+function flakeSc(t, s){ return (0.86 + 0.2 * t) / s; }
+function startPhase1(){
+  cancelAnimationFrame(raf); clearAnims(flash); clearAnims(mask);
+  resetObjects();
+  ST = "intro";
+  ac();
+  camAt(814, 187.5, 2.4);
+  flake.style.left = FL0.x + "px"; flake.style.top = FL0.y + "px"; flake.style.opacity = "1";
+  flake.style.transform = "translate(-50%,-50%) scale(" + flakeSc(0, 2.4).toFixed(3) + ") rotate(0deg)";
+  flash.style.opacity = "0";
+  /* 开场：从一片亮蓝里淡进来 */
+  mask.style.opacity = "1";
+  mask.animate([{ opacity: 1 }, { opacity: 0 }], { duration: 620, easing: "ease-out", fill: "forwards" }).onfinish = function(){ mask.style.opacity = "0"; try { mask.getAnimations().forEach(function(a){ a.cancel(); }); } catch(e){} };
+  if (REDUCED) { finishIntro(true); return; }
+  setTimeout(runFall, 620);                                     /* 先在天上停一下，再跟着它落下去 */
+  sndWhoosh();
+}
+function runFall(){
+  var t0 = performance.now(), D = 7400 * TS;
+  cancelAnimationFrame(raf);
+  function step(now){
+    var t = Math.min(1, (now - t0) / D);
+    var e  = t * t * (3 - 2 * t);                                           /* 下落：匀速里带一点缓起缓停 */
+    var ec = t * t * (3 - 2 * t);                                           /* 镜头：平滑 */
+    var fy = FL0.y + (FL1.y - FL0.y) * e;
+    var sw = Math.sin(t * Math.PI * 3.4) * 24 * (1 - t * .55);
+    var fx = FL0.x + (FL1.x - FL0.x) * e + sw;
+    var s  = 2.4 + (1 - 2.4) * ec;
+    camAt(fx + 8, fy + 16 / s, s);
+    var sc = flakeSc(t, s);                                        /* 屏幕上始终是一片正常大小的雪花 */
+    flake.style.left = fx.toFixed(1) + "px"; flake.style.top = fy.toFixed(1) + "px";
+    flake.style.transform = "translate(-50%,-50%) rotate(" + (t * 112).toFixed(1) + "deg) scale(" + sc.toFixed(3) + ")";
+    flake.style.opacity = String(t > .9 ? Math.max(0, 1 - (t - .9) / .1) : 1);
+    if (t < 1) raf = requestAnimationFrame(step); else finishIntro(false);
+  }
+  raf = requestAnimationFrame(step);
+}
+function finishIntro(instant){
+  cancelAnimationFrame(raf);
+  camAt(800, F0 + 450, 1);
+  flake.style.opacity = "0";
+  land(); if (!instant) { landSpark(); sndLand(); }
+}
+function land(){
+  ST = "land";
+  filmBtn.classList.remove("gone"); on(filmBtn, "locked", false); ringOn(filmBtn, true);
+  tapeBtn.classList.add("dim", "locked");
+  rollTag.textContent = "先打开这卷"; on(rollTag, "on", true);
+  tapeTag.textContent = "等会儿轮到你"; tapeTag.classList.add("ghost"); on(tapeTag, "on", true);
+  hideTag(pouchTag); hideArrow(arrowTape);
+  on(arrowRoll, "on", true);
+  setPrompt("先点开这卷胶片吧", "Open the film first.");
+  on(prompt, "on", true);
+  filmBtn.setAttribute("aria-label", "胶卷：点一下，先打开这卷胶片");
+  tapeBtn.setAttribute("aria-label", "回忆录像带：先打开胶卷，再回来捡它");
+}
+
+/* 只在单关预览里：不跳下一关，提示一下再把物件放回去 */
+function soloBounce(kind){
+  clearTimeout(soloT);
+  ST = "solo";
+  clearAnims(flash); flash.style.opacity = "1";
+  flash.animate([{ opacity: 1 }, { opacity: 0 }], { duration: 560, easing: "ease-out", fill: "forwards" }).onfinish = function(){ flash.style.opacity = "0"; };
+  resetObjects(); camAt(800, F0 + 450, 1);
+  if (kind === "tape") tapeBackForSolo(); else land();
+  soloT = setTimeout(function(){ showNote("整站播放时，这里会接着打开下一关", 2400); sndLand(); }, 420);
+}
+
+function deliver(kind, fx, fy){
+  if (HUB.solo) { soloBounce(kind); return; }
+  ST = "sent";
+  try { window.__sd = 1; window.parent.postMessage({ segdone: 1, auto: 1, fx: fx, fy: fy }, "*"); } catch(e) {}
+}
+
+/* ---------- 点开胶卷 ---------- */
+function toFilm(){
+  if (ST !== "land") return;
+  ST = "busy"; ac(); sndPick();
+  ringOn(filmBtn, false); hideArrow(arrowRoll); hideTag(rollTag); hideTag(tapeTag);
+  on(prompt, "on", false);
+  clearTimeout(soloT);
+  var c = frameToView(FILM.x, FILM.y);
+  var a = filmBtn.animate([
+    { transform: "translate(0,0) rotate(0deg) scale(1)", opacity: 1, offset: 0 },
+    { transform: "translate(4px,-30px) rotate(-5deg) scale(1.08)", opacity: 1, offset: .34 },
+    { transform: "translate(70px, 84px) rotate(6deg) scale(2.15)", opacity: 1, offset: .8 },
+    { transform: "translate(140px, 190px) rotate(8deg) scale(3.2)", opacity: 0, offset: 1 }
+  ], { duration: 820, easing: "cubic-bezier(.35,.1,.3,1)", fill: "forwards" });
+  var go = function(){
+    setFlashOrigin(c[0], c[1]);
+    flash.style.opacity = "0";
+    clearAnims(flash);
+    flash.animate([{ opacity: 0 }, { opacity: 1 }], { duration: 380, easing: "ease-in", fill: "forwards" }).onfinish = function(){ flash.style.opacity = "1"; };
+    setTimeout(function(){ deliver("film", c[0], c[1]); }, 300);
+  };
+  if (a && a.finished && a.finished.then) a.finished.then(go, go); else setTimeout(go, 720);
+}
+
+/* 点录像带时轻推一下（第一阶段里它还不能拿） */
+function nudgeTape(){
+  if (ST !== "land") return; ac(); sndTap();
+  tapeBtn.animate([
+    { transform: "rotate(0deg) translateX(0)" }, { transform: "rotate(-4deg) translateX(-10px)", offset: .3 },
+    { transform: "rotate(3deg) translateX(8px)", offset: .62 }, { transform: "rotate(0deg) translateX(0)" }
+  ], { duration: 520, easing: "ease-in-out" });
+  showNote("先打开胶卷，我在这儿等你", 1900);
+}
+
+/* ---------- 第二阶段：收好胶卷 → 回到雪地 → 捡起录像带 ---------- */
+function startPhase2(){
+  cancelAnimationFrame(raf); clearAnims(flash); clearAnims(mask);
+  resetObjects();
+  ST = "p2in";
+  ac();
+  pouch.classList.add("on");
+  pouchTag.textContent = "收好了 ✓";
+  tapeBtn.classList.add("dim", "locked");
+  flake.style.opacity = "0";
+  camAt(620, 1002, 1.62);
+  var c = frameToView(FILM.x, FILM.y);
+  setFlashOrigin(c[0], c[1]);
+  clearAnims(flash); flash.style.opacity = "1";
+  flash.animate([{ opacity: 1 }, { opacity: 0 }], { duration: 640, easing: "ease-out", fill: "forwards" }).onfinish = function(){ flash.style.opacity = "0"; };
+  if (REDUCED) { camAt(566, 980, 1.5); p2ready(); return; }
+  tweenCam([620, 1002, 1.62], [566, 980, 1.5], 1000, p2ready);
+}
+function tweenCam(a, b, dur, done){
+  cancelAnimationFrame(raf);
+  var t0 = performance.now(), D = dur * TS;
+  function step(now){
+    var t = Math.min(1, (now - t0) / D), e = t < .5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2;
+    camAt(a[0] + (b[0] - a[0]) * e, a[1] + (b[1] - a[1]) * e, a[2] + (b[2] - a[2]) * e);
+    if (t < 1) raf = requestAnimationFrame(step); else if (done) done();
+  }
+  raf = requestAnimationFrame(step);
+}
+function p2ready(){
+  ST = "p2ready";
+  ringOn(filmBtn, true); on(filmBtn, "locked", false);
+  rollTag.textContent = "点一下 · 收好"; on(rollTag, "on", true);
+  on(tapeTag, "on", false); hideArrow(arrowTape);
+  on(arrowRoll, "on", true);
+  setPrompt("把胶卷轻轻收好", "Tuck the film roll away.");
+  on(prompt, "on", true);
+  filmBtn.setAttribute("aria-label", "把胶卷收进小袋子");
+}
+function tuck(){
+  if (ST !== "p2ready") return;
+  ST = "busy"; ac(); sndPick();
+  ringOn(filmBtn, false); hideArrow(arrowRoll); hideTag(rollTag);
+  on(prompt, "on", false);
+  var dx = POUCH.x - FILM.x, dy = POUCH.y - FILM.y;      /* 从胶片中心飞向袋口 */
+  var a = filmBtn.animate([
+    { transform: "translate(0,0) rotate(0deg) scale(1)", opacity: 1, offset: 0 },
+    { transform: "translate(" + (dx * .3).toFixed(0) + "px," + (dy * .3 - 58).toFixed(0) + "px) rotate(-9deg) scale(1.06)", opacity: 1, offset: .42 },
+    { transform: "translate(" + (dx - 4) + "px," + (dy - 8) + "px) rotate(18deg) scale(.4)", opacity: 1, offset: .86 },
+    { transform: "translate(" + (dx + 4) + "px," + (dy + 4) + "px) rotate(24deg) scale(.12)", opacity: .25, offset: 1 }
+  ], { duration: 840, easing: "cubic-bezier(.45,.05,.3,1)", fill: "forwards" });
+  var done = function(){
+    filmBtn.classList.add("gone");
+    pouch.classList.remove("gulp"); void pouch.offsetWidth; pouch.classList.add("gulp");
+    sndTuck();
+    pouchTag.textContent = "收好了 ✓"; on(pouchTag, "on", true);
+    setTimeout(zoomBack, 460);
+  };
+  if (a && a.finished && a.finished.then) a.finished.then(done, done); else setTimeout(done, 740);
+}
+function zoomBack(){
+  ST = "return";
+  showNote("收好了，雪地还在", 1500);
+  var done = function(){
+    camAt(800, F0 + 450, 1);
+    p2pick();
+  };
+  if (REDUCED) { done(); return; }
+  tweenCam([566, 980, 1.5], [800, F0 + 450, 1], 1550, done);
+}
+function p2pick(){
+  ST = "p2pick";
+  tapeBtn.classList.remove("dim", "locked"); ringOn(tapeBtn, true);
+  tapeTag.textContent = "现在，捡起我"; tapeTag.classList.remove("ghost"); on(tapeTag, "on", true);
+  hideTag(rollTag); hideArrow(arrowRoll);
+  on(arrowTape, "on", true);
+  setPrompt("再捡起那盘回忆录像带", "Now, pick up the memory tape.");
+  on(prompt, "on", true);
+  tapeBtn.setAttribute("aria-label", "回忆录像带：点一下，捡起它");
+}
+function tapeBackForSolo(){
+  ST = "p2pick";
+  filmBtn.classList.add("gone");
+  tapeBtn.classList.remove("dim", "locked", "gone"); ringOn(tapeBtn, true);
+  pouch.classList.add("on"); on(pouchTag, "on", true);
+  tapeTag.textContent = "现在，捡起我"; tapeTag.classList.remove("ghost"); on(tapeTag, "on", true);
+  on(arrowTape, "on", true);
+  setPrompt("再捡起那盘回忆录像带", "Now, pick up the memory tape.");
+  on(prompt, "on", true);
+}
+function toTape(){
+  if (ST !== "p2pick") return;
+  ST = "busy"; ac(); sndPick();
+  ringOn(tapeBtn, false); hideArrow(arrowTape); hideTag(tapeTag);
+  on(prompt, "on", false); clearTimeout(soloT);
+  var c = frameToView(TAPE.x, TAPE.y);
+  var a = tapeBtn.animate([
+    { transform: "translate(0,0) rotate(0deg) scale(1)", opacity: 1, offset: 0 },
+    { transform: "translate(0,-34px) rotate(-4deg) scale(1.1)", opacity: 1, offset: .3 },
+    { transform: "translate(-20px, 46px) rotate(5deg) scale(2.1)", opacity: 1, offset: .78 },
+    { transform: "translate(-40px, 140px) rotate(8deg) scale(3.15)", opacity: 0, offset: 1 }
+  ], { duration: 840, easing: "cubic-bezier(.35,.1,.3,1)", fill: "forwards" });
+  var go = function(){
+    setFlashOrigin(c[0], c[1]);
+    flash.style.opacity = "0"; clearAnims(flash);
+    flash.animate([{ opacity: 0 }, { opacity: 1 }], { duration: 380, easing: "ease-in", fill: "forwards" }).onfinish = function(){ flash.style.opacity = "1"; };
+    setTimeout(function(){ deliver("tape", c[0], c[1]); }, 300);
+  };
+  if (a && a.finished && a.finished.then) a.finished.then(go, go); else setTimeout(go, 740);
+}
+
+/* ---------- 按钮 ---------- */
+filmBtn.addEventListener("click", function(){
+  if (ST === "land") toFilm();
+  else if (ST === "p2ready") tuck();
+  else if (ST === "p2pick") showNote("胶卷已经收进小袋子啦", 1600);
+});
+tapeBtn.addEventListener("click", function(){
+  if (ST === "land") nudgeTape();
+  else if (ST === "p2pick") toTape();
+  else if (ST === "p2ready") showNote("先点一下胶卷，把它收好", 1600);
+});
+$("again").addEventListener("click", function(){ cancelAnimationFrame(raf); clearTimeout(soloT); startPhase1(); });
+
+/* ---------- 资源就绪后开演 ---------- */
+function whenReady(cb){
+  var done = false, fin = function(){ if (!done) { done = true; cb(); } };
+  var ready = function(){
+    var f = (document.fonts && document.fonts.ready) ? document.fonts.ready : Promise.resolve();
+    Promise.resolve(f).then(function(){
+      var tryFont = (document.fonts && document.fonts.load) ? document.fonts.load('40px "Long Cang"', "先点开这卷胶片吧").then(function(){}, function(){}) : Promise.resolve();
+      Promise.resolve(tryFont).then(function(){ setTimeout(fin, 30); });
+    });
+  };
+  if (pan.complete && pan.naturalWidth) ready();
+  else { pan.addEventListener("load", ready); pan.addEventListener("error", function(){ setTimeout(fin, 40); }); }
+  setTimeout(fin, 3200);
+}
+
+function begin(){
+  if (HUB.started) return; HUB.started = true;
+  if (window.parent === window) HUB.solo = true;
+  whenReady(function(){ setTimeout(function(){ if (HUB.p2) startPhase2(); else startPhase1(); }, 40); });
+}
+addEventListener("message", function(e){
+  var d = e.data; if (!d || !d.show) return;
+  HUB.p2 = !!d.p2; HUB.solo = !!d.solo;
+  if (window.parent !== window) begin();      /* 嵌在整站里：等主人发话再开演（预加载时先待命） */
+});
+
+measure();
+if (window.parent === window) { begin(); }
+else if (!(window.CFG && CFG._pre) && !/[?&]pre=1/.test(location.search)) { /* 等 show 消息 */ }
+
+if (/[?&]debug=1/.test(location.search)) {
+  window.__snow = {
+    get state(){ return { st: ST, p2: HUB.p2, solo: HUB.solo, cam: { cx: CAM.cx, cy: CAM.cy, s: CAM.s }, sd: !!window.__sd }; },
+    land: function(){ cancelAnimationFrame(raf); resetObjects(); camAt(800, F0 + 450, 1); ST = "land"; land(); },
+    p2: function(){ HUB.p2 = true; HUB.solo = false; startPhase2(); },
+    finalCam: function(){ camAt(800, F0 + 450, 1); },
+    tuckNow: function(){ resetObjects(); pouch.classList.add("on"); filmBtn.classList.add("gone"); pouchTag.classList.add("on"); p2pick(); },
+    filmBtn: filmBtn, tapeBtn: tapeBtn,
+    toView: function(x, y){ var r = filmBtn.getBoundingClientRect(), sr = stage.getBoundingClientRect(); return { x: r.left + r.width / 2, y: r.top + r.height / 2 }; }
+  };
+}
+})();
+</script>
+<script src="snow.js" defer></script></body></html>

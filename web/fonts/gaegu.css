@@ -1,0 +1,8 @@
+/* Gaegu 700 — subset to the Hangul syllables used on the cake finale note */
+@font-face {
+  font-family: 'Gaegu Ko';
+  font-style: normal;
+  font-weight: 700;
+  font-display: swap;
+  src: url(hand/gaegu-ko-700.woff2) format("woff2");
+}
