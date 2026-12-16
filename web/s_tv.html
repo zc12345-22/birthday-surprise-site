@@ -323,6 +323,10 @@ button:focus-visible{outline:3px solid #ffd9a0;outline-offset:3px}
   will-change:transform}
 .pvid,.pimg{position:absolute;inset:0;width:100%;height:100%;display:none;background:#000}
 .proj.vid .pvid{display:block;object-fit:contain}
+/* 竖屏/窄画幅视频：外框统一成 16:9 大画幅，后面垫一层同一段视频的模糊放大版把左右填满，中间是完整清晰的竖屏画面 */
+.pvbg{position:absolute;inset:0;width:100%;height:100%;display:none;object-fit:cover;background:#000;pointer-events:none}
+.proj.vid.wide .pvbg{display:block;filter:blur(18px) saturate(1.18) brightness(.5);transform:scale(1.22)}
+.proj.vid.wide .pvid{background:transparent}
 .proj.img .pimg{display:block;object-fit:cover}
 .proj.img .pimg.pan{animation:panImg 12s ease-in-out infinite alternate}
 .pcard{position:absolute;inset:0;display:none}
@@ -717,6 +721,7 @@ var SCENE = [
   '<i class="peekDim" id="peekDim"></i>',
   '<div class="remote"></div>',
   '<div class="proj" id="proj"><div class="pflight" id="pflight">',
+    '<video class="pvbg" id="pvbg" playsinline webkit-playsinline preload="auto" muted aria-hidden="true" tabindex="-1"></video>',
     '<video class="pvid" id="pvid" playsinline webkit-playsinline preload="auto"></video>',
     '<img class="pimg" id="pimg" alt="">',
     '<div class="pcard" id="pcard"></div>',
@@ -743,7 +748,7 @@ function build(){
   U.antL = $("antL"); U.antR = $("antR"); U.tv = $("tv"); U.tvBody = $("tvBody"); U.sWrap = $("sWrap");
   U.vslot = $("vslot"); U.vled = $("vled"); U.bRew = $("bRew"); U.bRec = $("bRec"); U.bPlay = $("bPlay");
   U.vcr = $("vcr");
-  U.proj = $("proj"); U.pflight = $("pflight"); U.pvid = $("pvid"); U.pimg = $("pimg"); U.pcard = $("pcard");
+  U.proj = $("proj"); U.pflight = $("pflight"); U.pvid = $("pvid"); U.pvbg = $("pvbg"); U.pimg = $("pimg"); U.pcard = $("pcard");
   U.pdate = $("pdate"); U.pcap = $("pcap"); U.pmute = $("pmute"); U.pstart = $("pstart");
   U.fly = $("flyLayer"); U.sCast = $("sCast"); U.hold = $("holdbtn");
   U.tslot = []; U.tp = [];
@@ -800,6 +805,7 @@ function build(){
   PJ.open = false; PJ.i = -1; PJ.mode = "";
   U.proj.className = "proj"; U.pcard.innerHTML = "";
   try { U.pvid.pause(); U.pvid.removeAttribute("src"); U.pvid.load(); } catch(e) {}
+  try { if (U.pvbg){ U.pvbg.pause(); U.pvbg.removeAttribute("src"); U.pvbg.load(); } } catch(e) {}
   U.pimg.removeAttribute("src");
   holdOff();
   clearInterval(autoT); clearInterval(flickT); staticOff(); whirrOff();
@@ -1112,10 +1118,29 @@ function duck(f){
 }
 function sizeProj(asp){
   var mw = W * (SMALL ? .84 : .78), mh = H * (SMALL ? .74 : .7);
-  var w = Math.min(mw, mh * asp), h = w / asp;
+  /* 窄于约 16:10 的横幅（竖屏、4:3、方形…）都用和演示一样的 16:9 画幅，画面本身完整居中 */
+  var wide = PJ.mode === "vid" && asp < 1.59;
+  var fa = wide ? 16 / 9 : asp;
+  var w = Math.min(mw, mh * fa), h = w / fa;
   U.proj.style.width = Math.round(w) + "px";
   U.proj.style.height = Math.round(h) + "px";
   U.proj.dataset.asp = asp;
+  U.proj.classList.toggle("wide", wide);
+}
+function pauseVid(){
+  try { U.pvid.pause(); } catch(e) {}
+  try { if (U.pvbg) U.pvbg.pause(); } catch(e) {}
+}
+/* 垫底的那层模糊视频始终静音，跟着主画面起播/暂停/对齐进度 */
+function bgSync(){
+  var v = U.pvid, b = U.pvbg;
+  if (!b || !PJ.open || PJ.mode !== "vid" || !v.getAttribute("src")) return;
+  try {
+    if (!U.proj.classList.contains("wide") || v.paused || v.ended) { if (!b.paused) b.pause(); return; }
+    if (b.readyState < 1) return;
+    if (b.paused) { var q = b.play(); if (q && q.catch) q.catch(function(){}); }
+    if (b.readyState >= 2 && Math.abs(b.currentTime - v.currentTime) > .25) b.currentTime = v.currentTime;
+  } catch(e) {}
 }
 function buildProj(i, mode){
   PJ.i = i; PJ.mode = mode;
@@ -1127,10 +1152,12 @@ function buildProj(i, mode){
   U.pcap.textContent = d.text || "";
   proj.classList.toggle("hasCap", !!d.text);
   if (mode === "vid"){
-    var v = U.pvid;
+    var v = U.pvid, b = U.pvbg;
     v.muted = false; v.volume = 1;
     U.pmute.classList.remove("off"); U.pmute.textContent = "声音";
-    try { v.src = d.vid.url; v.load(); } catch(e) {}
+    var src = d.vid.url;
+    try { if (b) { b.muted = true; b.src = src; b.load(); } } catch(e) {}
+    try { v.src = src; v.load(); } catch(e) {}
     sizeProj(d.vid.iw && d.vid.ih ? d.vid.iw / d.vid.ih : 16 / 9);
   } else if (mode === "img"){
     U.pimg.className = "pimg" + (REDUCE ? "" : " pan");
@@ -1170,7 +1197,7 @@ function collapseProj(cb){
   if (!PJ.open){ if (cb) cb(); return; }
   PJ.open = false;
   if (PJ.an){ try { PJ.an.cancel(); } catch(e) {} PJ.an = null; }
-  try { U.pvid.pause(); } catch(e) {}
+  pauseVid();
   duck(1);
   var scr = U.screen.getBoundingClientRect(), pr = U.proj.getBoundingClientRect(), wr = U.world.getBoundingClientRect();
   var sc = (wr.width / W) || 1;
@@ -1206,18 +1233,21 @@ function playTape(i){
        先同步起播，画面再飞出来；被拦就退到静音播放，右下角有「静音」可以打开声音 */
     buildProj(i, "vid");
     try { U.pvid.currentTime = 0; } catch(e) {}
+    try { if (U.pvbg) U.pvbg.currentTime = 0; } catch(e) {}
     var pv = null;
     try { pv = U.pvid.play(); } catch(e) {}
+    bgSync();
     if (pv && pv.catch) pv.catch(function(){
       var v = U.pvid; v.muted = true;
       U.pmute.classList.add("off"); U.pmute.textContent = "静音";
       var p2 = null;
       try { p2 = v.play(); } catch(e) {}
-      if (p2 && p2.catch) p2.catch(function(){ U.proj.classList.add("blocked"); hint("轻点画面，开始播放"); });
+      if (p2 && p2.catch) p2.catch(function(){ U.proj.classList.add("blocked"); hint("轻点画面，开始播放"); bgSync(); });
       else hint("先静音播放，点「静音」打开声音");
+      bgSync();
     });
     expandProj(i, null, true);
-    duck(.1);
+    duck(.5);   /* 背景乐只压低一半（声音小一点），不掐掉，和视频原声一起响 */
   } else {
     expandProj(i, function(){
       seq(9200, function(){ if (PH === "play" && curTape === i) endTape(i); });
@@ -1227,7 +1257,7 @@ function playTape(i){
 function skipNow(){
   if (PH === "play"){
     osd("▶▶"); softTap(.08);
-    try { U.pvid.pause(); } catch(e) {}
+    pauseVid();
     endTape(curTape);
   }
 }
@@ -1238,7 +1268,7 @@ function endTape(i){
   ejecting = true;
   PH = "eject"; bump(); holdOff();
   osd("STOP"); hint(""); capSet(""); tcSet("");
-  try { U.pvid.pause(); } catch(e) {}
+  pauseVid();
   duck(1);
   var fast = i === TODAY_I;
   var go = function(){
@@ -1365,7 +1395,7 @@ function finale(pose){
   PH = "end"; bump(); holdOff();
   PJ.open = false;
   U.proj.classList.remove("on"); U.screen.classList.remove("cast");
-  try { U.pvid.pause(); } catch(e) {}
+  pauseVid();
   duck(1);
   stage.classList.remove("focus", "antHint", "peeking");
   whirrOff(); staticOff();
@@ -1422,7 +1452,7 @@ function bindInputs(){
     e.stopPropagation();
     var pr = null;
     try { pr = U.pvid.play(); } catch(x) {}
-    var ok = function(){ U.proj.classList.remove("blocked"); hint("轻点画面，快进一点"); duck(.1); };
+    var ok = function(){ U.proj.classList.remove("blocked"); hint("轻点画面，快进一点"); duck(.5); bgSync(); };
     if (pr && pr.then) pr.then(ok, function(){});
     else ok();
   });
@@ -1434,6 +1464,9 @@ function bindInputs(){
   });
   U.pvid.addEventListener("ended", function(){
     if (PH === "play" && curTape >= 0 && T[curTape] && T[curTape].vid) endTape(curTape);
+  });
+  ["play", "playing", "pause", "seeked", "timeupdate"].forEach(function(ev){
+    U.pvid.addEventListener(ev, bgSync);
   });
   ["bPlay", "bStop", "bEject"].forEach(function(id){
     var b = $(id);
@@ -1484,7 +1517,10 @@ function poseSetup(p){
     hint("轻点画面，快进一点");
     if (T[0].vid){ try { U.pvid.muted = true; } catch(e) {} }
     expandProj(0, function(){
-      if (T[0].vid){ try { var pr = U.pvid.play(); if (pr && pr.catch) pr.catch(function(){}); } catch(e) {} }
+      if (T[0].vid){
+        try { var pr = U.pvid.play(); if (pr && pr.catch) pr.catch(function(){}); } catch(e) {}
+        bgSync();
+      }
     });
     return;
   }
@@ -1577,6 +1613,14 @@ window.__tv = {
   state: function(){
     return { phase: PH, viewed: viewed.slice(), today: todayUnlock, done: todayDone, peek: peekTape,
       hint: U.hint ? U.hint.textContent : "", flying: flying, proj: PJ.open ? PJ.mode : "", small: SMALL };
+  },
+  box: function(){
+    var v = U.pvid, b = U.pvbg, pr = U.proj.getBoundingClientRect();
+    return { open: PJ.open, mode: PJ.mode, w: Math.round(pr.width), h: Math.round(pr.height),
+      wide: U.proj.classList.contains("wide"), asp: +U.proj.dataset.asp || 0,
+      vw: v.videoWidth, vh: v.videoHeight, vt: +v.currentTime.toFixed(2), vp: v.paused, vm: v.muted,
+      bg: b ? { w: b.videoWidth, h: b.videoHeight, t: +b.currentTime.toFixed(2), p: b.paused, muted: b.muted,
+        show: !!b.offsetParent } : null };
   }
 };
 

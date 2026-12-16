@@ -1141,16 +1141,16 @@ function Player(root){
       if (auto) { clearTimeout(me.autoT); if (!last) me.autoT = setTimeout(function(){ me.transit(); }, e.data.auto ? 140 : 1500); }
       else if (!last) me.showGate(nx);
       if (me.onDone) me.onDone(last); }
-    if (e.data.duck) { bgm.volume = Math.max(.02, Math.min(.2, .2 * e.data.duck)); }
+    if (e.data.duck) { setDuck(e.data.duck); }
     if (e.data.wsp) { me.wsp.textContent = e.data.wsp; me.wsp.className = "wsp on" + (me.list[me.i].wp ? " " + me.list[me.i].wp : ""); clearTimeout(me.wt); me.wt = setTimeout(function(){ me.wsp.classList.remove("on"); }, 5000); } });
 }
 Player.prototype.quiet = function(){ this.gate.classList.remove("on"); this.wsp.classList.remove("on"); this.ttl.classList.remove("on"); this.endc.classList.remove("on"); this.ghint.classList.remove("on"); this.gcatch.classList.remove("on"); clearTimeout(this.t1); clearTimeout(this.t2); clearTimeout(this.autoT); clearTimeout(this.finT); this.finT = 0; this.finAfterBook = null; this.bookWait = false; if (this.fin) this.dismissFinale(); if (!this.fxOn) this.busy = false; };
-Player.prototype.stop = function(){ this.run++; this.quiet(); this.pendOrigin = null; bgm.volume = .2; if (this.pre) { killFrame(this.pre.f); this.pre = null; } if (this.live) { killFrame(this.live); this.live = null; } this.fxStop(); clearTimeout(this.slamT); this.slamTok = (this.slamTok || 0) + 1; this.slam.classList.remove("on"); };
+Player.prototype.stop = function(){ this.run++; this.quiet(); this.pendOrigin = null; bgmReset(); if (this.pre) { killFrame(this.pre.f); this.pre = null; } if (this.live) { killFrame(this.live); this.live = null; } this.fxStop(); clearTimeout(this.slamT); this.slamTok = (this.slamTok || 0) + 1; this.slam.classList.remove("on"); };
 Player.prototype.play = function(list, i){ this.list = list; if (this.fxOn) this.fxStop(); this.go(i || 0); };
 Player.prototype.mk = function(seg){ var f = document.createElement("iframe"); f.title = seg.name; f.style.opacity = "0"; f.setAttribute("allow", "autoplay; fullscreen"); f.addEventListener("load", function(){ bgmHook(f.contentWindow); }); return f; };
 Player.prototype.show = function(f, seg, run){
   this.frame.setAttribute("data-seg", (seg && seg.id) || "");
-  var me = this, old = this.live; this.live = f; f.style.pointerEvents = ""; f.style.zIndex = ""; f.style.opacity = "1"; bgm.volume = .2;
+  var me = this, old = this.live; this.live = f; f.style.pointerEvents = ""; f.style.zIndex = ""; f.style.opacity = "1"; bgmReset();
   this.tries = 0; try { f.contentWindow.postMessage({show:1, rot: this.root.id === "fullbox" && window.innerHeight > window.innerWidth ? 1 : 0, p2: !!(seg && seg.id === "snow" && seg.p2), solo: this.list.length === 1}, "*"); } catch (e) {} window.__first();
   if (old && old !== f) { if (this.fxOn) { this.fxOld = old; setTimeout(function(){ killFrame(old); if (me.fxOld === old) me.fxOld = null; }, 5200); } else setTimeout(function(){ killFrame(old); }, 380); }
   if (seg.h) { me.ttl.textContent = seg.h; me.t1 = setTimeout(function(){ me.ttl.classList.add("on"); me.t2 = setTimeout(function(){ me.ttl.classList.remove("on"); }, 4200); }, 250); }
@@ -1964,16 +1964,66 @@ $("next").addEventListener("click", function(){ if (cur === SEGS.length - 1) ope
   P.connect = function(d){ if (d && typeof AudioDestinationNode !== "undefined" && d instanceof AudioDestinationNode) { var c = d.context, m = M.get(c);
     if (!m) { m = c.createGain(); m.gain.value = .5; var k = c.createDynamicsCompressor(); k.threshold.value = -16; k.knee.value = 6; k.ratio.value = 14; k.attack.value = .002; k.release.value = .15;
       var ws = c.createWaveShaper(), cv = new Float32Array(1024); for (var i = 0; i < 1024; i++) { var x = i / 511.5 - 1; cv[i] = .45 * Math.tanh(1.3 * x) / Math.tanh(1.3); } ws.curve = cv; oc.call(m, k); oc.call(k, ws); oc.call(ws, d); M.set(c, m); }
-    if (this !== m) { var a = [].slice.call(arguments); a[0] = m; return oc.apply(this, a); } } return oc.apply(this, arguments); }; } catch (e) {} })();
+    if (this !== m) { var a = [].slice.call(arguments); a[0] = m; return oc.apply(this, a); } } return oc.apply(this, arguments); }; P.connect.__raw = oc; } catch (e) {} })();
 function acUnlock(){ try { var A = window.AudioContext || window.webkitAudioContext; if (!A) return; if (!window.__AC0) window.__AC0 = new A(); var c = window.__AC0; if (c.state !== "running") c.resume();
   if (!c.__k) { c.__k = 1; var b = c.createBuffer(1, 1, 22050), s = c.createBufferSource(); s.buffer = b; s.connect(c.destination); s.start(0); } } catch (e) {} }
-var bgm = $("bgm"), bgmOn = true; bgm.volume = .2;
-function bgmTry(){ if (bgmOn && bgm.paused) { var q = bgm.play(); if (q && q.catch) q.catch(function(){}); } }
+var bgm = $("bgm"), bgmOn = true;
+/* 背景乐音量统一走这里：平时 20%，录像带放视频时压到一半（10%，只是变轻，不静音、不暂停）。
+   输出优先挂到独立的 Web Audio 增益节点（iOS 下直接改 <audio>.volume 常常不生效，gain 各端都认），挂不上再退回原生 volume */
+var BGMV = .2, bgmDuck = 1, bgmG = null, bgmGC = null, bgmAttachDone = false, duckKeep = 0;
+function bgmTarget(){ return Math.max(.04, Math.min(1, BGMV * bgmDuck)); }
+function bgmApply(now){
+  var v = bgmTarget();
+  if (bgmG && bgmGC) {
+    try { if (now) bgmG.gain.value = v; else bgmG.gain.setTargetAtTime(v, bgmGC.currentTime, .09); return; } catch (e) {}
+  }
+  try { bgm.volume = v; } catch (e) {}
+}
+function bgmAttach(){
+  if (bgmAttachDone) return; bgmAttachDone = true;
+  try {
+    var A = window.AudioContext || window.webkitAudioContext; if (!A) return;
+    var c = new A(); var src = c.createMediaElementSource(bgm);
+    var g = c.createGain(); g.gain.value = bgmTarget();
+    src.connect(g);
+    var P = AudioNode.prototype.connect, raw = P && P.__raw;
+    if (raw) raw.call(g, c.destination); else g.connect(c.destination);
+    bgmGC = c; bgmG = g;
+    try { bgm.volume = 1; } catch (e) {}
+  } catch (e) { bgmGC = null; bgmG = null; }
+}
+function bgmTry(){
+  if (!bgmOn) return;
+  bgmAttach();
+  try { if (bgmGC && bgmGC.state !== "running") { var r = bgmGC.resume(); if (r && r.catch) r.catch(function(){}); } } catch (e) {}
+  if (bgm.paused) { var q = bgm.play(); if (q && q.catch) q.catch(function(){}); }
+}
+function setDuck(f){
+  f = +f; if (!(f > 0)) return;
+  bgmDuck = Math.max(.2, Math.min(1, f));
+  bgmApply(false);
+  /* 压低期间兜底：万一系统把背景乐暂停了（比如视频起播抢了音频焦点），悄悄接回来接着放 */
+  if (bgmDuck < 1) { if (!duckKeep) duckKeep = setInterval(function(){ if (bgmOn && bgm.paused && !bgm.ended) bgmTry(); }, 650); }
+  else { clearInterval(duckKeep); duckKeep = 0; if (bgmOn && bgm.paused && !bgm.ended) bgmTry(); }
+}
+function bgmReset(){
+  bgmDuck = 1; clearInterval(duckKeep); duckKeep = 0;
+  bgmApply(true);
+}
+bgmApply(true);
 /* 手机上 pointerdown 不算"用户手势"，要在抬手/点击时开播；预览里的点击发生在 iframe 里，也要接上 */
 var BGM_EV = ["pointerup", "touchend", "click", "keydown"];
-function bgmHook(w){ try { BGM_EV.forEach(function(e){ w.addEventListener(e, bgmTry, true); w.addEventListener(e, acUnlock, true); }); } catch (e) {} }
+function bgmKick(){ acUnlock(); bgmTry(); }
+function bgmHook(w){ try { BGM_EV.forEach(function(e){ w.addEventListener(e, bgmKick, true); }); } catch (e) {} }
 bgmHook(window);
-$("music").addEventListener("click", function(){ bgmOn = !bgmOn; this.textContent = bgmOn ? "音乐：开" : "音乐：关"; this.setAttribute("aria-pressed", bgmOn ? "true" : "false"); if (bgmOn) bgmTry(); else bgm.pause(); });
+/* 背景乐本该响着却被暂停时自动接回来，不用等用户再点一下 */
+bgm.addEventListener("pause", function(){
+  if (!bgmOn || bgm.ended) return;
+  [120, 450, 1100, 2000].forEach(function(ms){
+    setTimeout(function(){ if (bgmOn && bgm.paused && !bgm.ended) bgmTry(); }, ms);
+  });
+});
+$("music").addEventListener("click", function(){ bgmOn = !bgmOn; this.textContent = bgmOn ? "音乐：开" : "音乐：关"; this.setAttribute("aria-pressed", bgmOn ? "true" : "false"); if (bgmOn) { bgmTry(); bgmApply(false); } else { try { bgm.pause(); } catch (e) {} } });
 loadState(); pv = new Player($("pv")); $("pv").insertAdjacentHTML("beforeend", '<img class="still" id="still" alt="封面效果" hidden>'); fp = new Player($("fullbox")); draw();
 openDB().then(loadImgs).catch(function(){}).then(function(){ draw(); refresh(true);
   /* 其余关卡的模板等首屏放出来以后再一个个慢慢拿，不和当前这关抢网速 */
