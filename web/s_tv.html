@@ -1113,9 +1113,6 @@ function insertDone(i){
 }
 
 /* ---------- 从电视里跃出来的大画面 ---------- */
-function duck(f){
-  try { if (window.parent && window.parent !== window) window.parent.postMessage({ duck: f }, "*"); } catch(e) {}
-}
 function sizeProj(asp){
   var mw = W * (SMALL ? .84 : .78), mh = H * (SMALL ? .74 : .7);
   /* 窄于约 16:10 的横幅（竖屏、4:3、方形…）都用和演示一样的 16:9 画幅，画面本身完整居中 */
@@ -1134,13 +1131,63 @@ function pauseVid(){
 /* 垫底的那层模糊视频始终静音，跟着主画面起播/暂停/对齐进度 */
 function bgSync(){
   var v = U.pvid, b = U.pvbg;
-  if (!b || !PJ.open || PJ.mode !== "vid" || !v.getAttribute("src")) return;
+  if (!PJ.open || PJ.mode !== "vid" || !v.getAttribute("src")) return;
   try {
-    if (!U.proj.classList.contains("wide") || v.paused || v.ended) { if (!b.paused) b.pause(); return; }
-    if (b.readyState < 1) return;
-    if (b.paused) { var q = b.play(); if (q && q.catch) q.catch(function(){}); }
-    if (b.readyState >= 2 && Math.abs(b.currentTime - v.currentTime) > .25) b.currentTime = v.currentTime;
+    if (b && (!U.proj.classList.contains("wide") || v.paused || v.ended)) { if (!b.paused) b.pause(); }
+    else if (b) {
+      if (b.readyState < 1) return;
+      if (b.paused) { var q = b.play(); if (q && q.catch) q.catch(function(){}); }
+      if (b.readyState >= 2 && Math.abs(b.currentTime - v.currentTime) > .25) b.currentTime = v.currentTime;
+    }
   } catch(e) {}
+  vGuard();
+}
+/* 视频原声走 Web Audio：元素层始终静音，不抢系统音频焦点（手机上一有带声音的视频起播，
+   系统就会把背景乐暂停，反复抢焦点还会卡顿/回开头）。声音由 MediaElementSource → 增益节点
+   送出来，电平和背景乐对齐（背景乐 0.2 × 母带 ≈ -31dB，视频按均值 -21dB 折算约 0.35） */
+var VVOL = .35, vC = null, vSrc = null, vG = null, vAM = null, vMuted = false, vSilT = 0, vBuf = null, vNoMute = false;
+function vRms(){
+  try {
+    if (!vAM) return -1;
+    vBuf = vBuf || new Float32Array(vAM.fftSize);
+    vAM.getFloatTimeDomainData(vBuf);
+    var s = 0;
+    for (var i = 0; i < vBuf.length; i += 4) s += vBuf[i] * vBuf[i];
+    return Math.sqrt(s / (vBuf.length / 4));
+  } catch(e) { return -1; }
+}
+function vAudio(){
+  var v = U.pvid;
+  if (!v) return false;
+  if (vG){ try { if (vC.state === "suspended" && vC.resume) vC.resume(); } catch(e) {} return true; }
+  try {
+    var A = window.AudioContext || window.webkitAudioContext;
+    if (!A) return false;
+    var c = vC = vC || new A();
+    var src = vSrc = vSrc || c.createMediaElementSource(v);
+    var g = c.createGain(); g.gain.value = vMuted ? 0 : VVOL;
+    var am = c.createAnalyser(); am.fftSize = 1024;
+    src.connect(g); g.connect(am);
+    /* 直接进扬声器，绕开给音效用的压缩/失真总线 */
+    var dest = c.destination, pr = Object.getPrototypeOf(dest), pc = pr && pr.connect, raw = pc && pc.__raw;
+    if (raw) raw.call(am, dest); else am.connect(dest);
+    vAM = am; vG = g;
+    if (c.state === "suspended" && c.resume) { try { var r = c.resume(); if (r && r.catch) r.catch(function(){}); } catch(e) {} }
+    return true;
+  } catch(e) { vG = null; vAM = null; return false; }
+}
+/* 个别内核会把元素的 muted 真的掐掉，导致增益节点收到的就是静音；
+   起播后测一小段电平，真有这种内核就把元素静音放开，声音继续从增益节点走 */
+function vGuard(){
+  var v = U.pvid;
+  if (!vG || !v || v.paused || v.ended || v.currentTime < .25 || v.muted !== true) return;
+  try { if (!(vG.gain.value > 0)) return; } catch(e) {}
+  var r = vRms();
+  if (r < 0) return;
+  if (r > 2e-4){ vSilT = 0; return; }
+  var now = Date.now();
+  if (!vSilT){ vSilT = now; return; }
+  if (now - vSilT > 700){ vSilT = 0; vNoMute = true; try { v.muted = false; } catch(e) {} }
 }
 function buildProj(i, mode){
   PJ.i = i; PJ.mode = mode;
@@ -1153,9 +1200,17 @@ function buildProj(i, mode){
   proj.classList.toggle("hasCap", !!d.text);
   if (mode === "vid"){
     var v = U.pvid, b = U.pvbg;
-    v.muted = false; v.volume = 1;
+    vMuted = false; vSilT = 0;
     U.pmute.classList.remove("off"); U.pmute.textContent = "声音";
     var src = d.vid.url;
+    /* 元素层静音、声音走 Web Audio 增益（见 vAudio）；万一挂不上才退回原生出声。
+       内核若真把 muted 的信号也掐了，vGuard 会放开元素静音并记下（vNoMute），之后不再折腾 */
+    if (vAudio()) {
+      try { v.muted = !vNoMute; v.volume = 1; } catch(e) {}
+      try { vG.gain.value = VVOL; } catch(e) {}
+    } else {
+      try { v.muted = false; v.volume = 1; } catch(e) {}
+    }
     try { if (b) { b.muted = true; b.src = src; b.load(); } } catch(e) {}
     try { v.src = src; v.load(); } catch(e) {}
     sizeProj(d.vid.iw && d.vid.ih ? d.vid.iw / d.vid.ih : 16 / 9);
@@ -1198,7 +1253,6 @@ function collapseProj(cb){
   PJ.open = false;
   if (PJ.an){ try { PJ.an.cancel(); } catch(e) {} PJ.an = null; }
   pauseVid();
-  duck(1);
   var scr = U.screen.getBoundingClientRect(), pr = U.proj.getBoundingClientRect(), wr = U.world.getBoundingClientRect();
   var sc = (wr.width / W) || 1;
   var dx = ((scr.left + scr.width / 2) - (pr.left + pr.width / 2)) / sc;
@@ -1230,7 +1284,7 @@ function playTape(i){
   var d = T[i];
   if (d.vid && U.pvid){
     /* 手机上视频的自动播放必须落在「点录像带」这一下里；晚 0.6 秒才 play 会被拦。
-       先同步起播，画面再飞出来；被拦就退到静音播放，右下角有「静音」可以打开声音 */
+       先同步起播（元素静音，声音走 Web Audio），画面再飞出来；真被拦就提示轻点画面 */
     buildProj(i, "vid");
     try { U.pvid.currentTime = 0; } catch(e) {}
     try { if (U.pvbg) U.pvbg.currentTime = 0; } catch(e) {}
@@ -1238,16 +1292,9 @@ function playTape(i){
     try { pv = U.pvid.play(); } catch(e) {}
     bgSync();
     if (pv && pv.catch) pv.catch(function(){
-      var v = U.pvid; v.muted = true;
-      U.pmute.classList.add("off"); U.pmute.textContent = "静音";
-      var p2 = null;
-      try { p2 = v.play(); } catch(e) {}
-      if (p2 && p2.catch) p2.catch(function(){ U.proj.classList.add("blocked"); hint("轻点画面，开始播放"); bgSync(); });
-      else hint("先静音播放，点「静音」打开声音");
-      bgSync();
+      U.proj.classList.add("blocked"); hint("轻点画面，开始播放"); bgSync();
     });
     expandProj(i, null, true);
-    duck(.5);   /* 背景乐只压低一半（声音小一点），不掐掉，和视频原声一起响 */
   } else {
     expandProj(i, function(){
       seq(9200, function(){ if (PH === "play" && curTape === i) endTape(i); });
@@ -1269,7 +1316,6 @@ function endTape(i){
   PH = "eject"; bump(); holdOff();
   osd("STOP"); hint(""); capSet(""); tcSet("");
   pauseVid();
-  duck(1);
   var fast = i === TODAY_I;
   var go = function(){
     seq(fast ? 80 : 360, function(){
@@ -1396,7 +1442,6 @@ function finale(pose){
   PJ.open = false;
   U.proj.classList.remove("on"); U.screen.classList.remove("cast");
   pauseVid();
-  duck(1);
   stage.classList.remove("focus", "antHint", "peeking");
   whirrOff(); staticOff();
   recPend = false; ejecting = false; peekTape = -1;
@@ -1443,16 +1488,19 @@ function bindInputs(){
   U.pmute.addEventListener("click", function(e){
     e.stopPropagation();
     var v = U.pvid; if (!v) return;
-    v.muted = !v.muted;
-    U.pmute.classList.toggle("off", v.muted);
-    U.pmute.textContent = v.muted ? "静音" : "声音";
+    vMuted = !vMuted;
+    if (vG){ try { vG.gain.value = vMuted ? 0 : VVOL; } catch(e) {} }
+    else { try { v.muted = vMuted; } catch(e) {} }
+    U.pmute.classList.toggle("off", vMuted);
+    U.pmute.textContent = vMuted ? "静音" : "声音";
   });
   U.pstart.addEventListener("pointerdown", function(e){ e.stopPropagation(); });
   U.pstart.addEventListener("click", function(e){
     e.stopPropagation();
+    vAudio();
     var pr = null;
     try { pr = U.pvid.play(); } catch(x) {}
-    var ok = function(){ U.proj.classList.remove("blocked"); hint("轻点画面，快进一点"); duck(.5); bgSync(); };
+    var ok = function(){ U.proj.classList.remove("blocked"); hint("轻点画面，快进一点"); bgSync(); };
     if (pr && pr.then) pr.then(ok, function(){});
     else ok();
   });
@@ -1609,7 +1657,7 @@ window.__tv = {
   rec: function(on){ if (on) recPress(); else recCancel(); },
   skip: function(){ skipNow(); },
   finish: function(){ finale(false); },
-  mute: function(m){ try { U.pvid.muted = !!m; } catch(e) {} },
+  mute: function(m){ vMuted = !!m; if (vG){ try { vG.gain.value = vMuted ? 0 : VVOL; } catch(e) {} } else { try { U.pvid.muted = vMuted; } catch(e) {} } return !vMuted; },
   state: function(){
     return { phase: PH, viewed: viewed.slice(), today: todayUnlock, done: todayDone, peek: peekTape,
       hint: U.hint ? U.hint.textContent : "", flying: flying, proj: PJ.open ? PJ.mode : "", small: SMALL };
@@ -1618,7 +1666,9 @@ window.__tv = {
     var v = U.pvid, b = U.pvbg, pr = U.proj.getBoundingClientRect();
     return { open: PJ.open, mode: PJ.mode, w: Math.round(pr.width), h: Math.round(pr.height),
       wide: U.proj.classList.contains("wide"), asp: +U.proj.dataset.asp || 0,
-      vw: v.videoWidth, vh: v.videoHeight, vt: +v.currentTime.toFixed(2), vp: v.paused, vm: v.muted,
+      vw: v.videoWidth, vh: v.videoHeight, vt: +v.currentTime.toFixed(2), vp: v.paused,
+      vm: vG ? vMuted : v.muted, vmEl: v.muted, va: !!vG, vrms: vG ? +vRms().toFixed(5) : -1,
+      vvol: vG ? +vG.gain.value.toFixed(3) : null,
       bg: b ? { w: b.videoWidth, h: b.videoHeight, t: +b.currentTime.toFixed(2), p: b.paused, muted: b.muted,
         show: !!b.offsetParent } : null };
   }

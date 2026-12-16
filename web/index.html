@@ -1141,7 +1141,6 @@ function Player(root){
       if (auto) { clearTimeout(me.autoT); if (!last) me.autoT = setTimeout(function(){ me.transit(); }, e.data.auto ? 140 : 1500); }
       else if (!last) me.showGate(nx);
       if (me.onDone) me.onDone(last); }
-    if (e.data.duck) { setDuck(e.data.duck); }
     if (e.data.wsp) { me.wsp.textContent = e.data.wsp; me.wsp.className = "wsp on" + (me.list[me.i].wp ? " " + me.list[me.i].wp : ""); clearTimeout(me.wt); me.wt = setTimeout(function(){ me.wsp.classList.remove("on"); }, 5000); } });
 }
 Player.prototype.quiet = function(){ this.gate.classList.remove("on"); this.wsp.classList.remove("on"); this.ttl.classList.remove("on"); this.endc.classList.remove("on"); this.ghint.classList.remove("on"); this.gcatch.classList.remove("on"); clearTimeout(this.t1); clearTimeout(this.t2); clearTimeout(this.autoT); clearTimeout(this.finT); this.finT = 0; this.finAfterBook = null; this.bookWait = false; if (this.fin) this.dismissFinale(); if (!this.fxOn) this.busy = false; };
@@ -1968,23 +1967,21 @@ $("next").addEventListener("click", function(){ if (cur === SEGS.length - 1) ope
 function acUnlock(){ try { var A = window.AudioContext || window.webkitAudioContext; if (!A) return; if (!window.__AC0) window.__AC0 = new A(); var c = window.__AC0; if (c.state !== "running") c.resume();
   if (!c.__k) { c.__k = 1; var b = c.createBuffer(1, 1, 22050), s = c.createBufferSource(); s.buffer = b; s.connect(c.destination); s.start(0); } } catch (e) {} }
 var bgm = $("bgm"), bgmOn = true;
-/* 背景乐音量统一走这里：平时 20%，录像带放视频时压到一半（10%，只是变轻，不静音、不暂停）。
+/* 背景乐电平固定 20%，任何时候不压低、不暂停；录像带里视频原声另行调到和它一样响（见 s_tv）。
    输出优先挂到独立的 Web Audio 增益节点（iOS 下直接改 <audio>.volume 常常不生效，gain 各端都认），挂不上再退回原生 volume */
-var BGMV = .2, bgmDuck = 1, bgmG = null, bgmGC = null, bgmAttachDone = false, duckKeep = 0;
-function bgmTarget(){ return Math.max(.04, Math.min(1, BGMV * bgmDuck)); }
+var BGMV = .2, bgmG = null, bgmGC = null, bgmAttachDone = false;
 function bgmApply(now){
-  var v = bgmTarget();
   if (bgmG && bgmGC) {
-    try { if (now) bgmG.gain.value = v; else bgmG.gain.setTargetAtTime(v, bgmGC.currentTime, .09); return; } catch (e) {}
+    try { if (now) bgmG.gain.value = BGMV; else bgmG.gain.setTargetAtTime(BGMV, bgmGC.currentTime, .09); return; } catch (e) {}
   }
-  try { bgm.volume = v; } catch (e) {}
+  try { bgm.volume = BGMV; } catch (e) {}
 }
 function bgmAttach(){
   if (bgmAttachDone) return; bgmAttachDone = true;
   try {
     var A = window.AudioContext || window.webkitAudioContext; if (!A) return;
     var c = new A(); var src = c.createMediaElementSource(bgm);
-    var g = c.createGain(); g.gain.value = bgmTarget();
+    var g = c.createGain(); g.gain.value = BGMV;
     src.connect(g);
     var P = AudioNode.prototype.connect, raw = P && P.__raw;
     if (raw) raw.call(g, c.destination); else g.connect(c.destination);
@@ -1998,18 +1995,7 @@ function bgmTry(){
   try { if (bgmGC && bgmGC.state !== "running") { var r = bgmGC.resume(); if (r && r.catch) r.catch(function(){}); } } catch (e) {}
   if (bgm.paused) { var q = bgm.play(); if (q && q.catch) q.catch(function(){}); }
 }
-function setDuck(f){
-  f = +f; if (!(f > 0)) return;
-  bgmDuck = Math.max(.2, Math.min(1, f));
-  bgmApply(false);
-  /* 压低期间兜底：万一系统把背景乐暂停了（比如视频起播抢了音频焦点），悄悄接回来接着放 */
-  if (bgmDuck < 1) { if (!duckKeep) duckKeep = setInterval(function(){ if (bgmOn && bgm.paused && !bgm.ended) bgmTry(); }, 650); }
-  else { clearInterval(duckKeep); duckKeep = 0; if (bgmOn && bgm.paused && !bgm.ended) bgmTry(); }
-}
-function bgmReset(){
-  bgmDuck = 1; clearInterval(duckKeep); duckKeep = 0;
-  bgmApply(true);
-}
+function bgmReset(){ bgmApply(true); }
 bgmApply(true);
 /* 手机上 pointerdown 不算"用户手势"，要在抬手/点击时开播；预览里的点击发生在 iframe 里，也要接上 */
 var BGM_EV = ["pointerup", "touchend", "click", "keydown"];
