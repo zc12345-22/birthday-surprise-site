@@ -989,6 +989,8 @@ function tapeTap(i){
   if (PH !== "idle") return;
   if (peekTape === i){
     PH = "load"; bump(); hint("");
+    /* 第二下点击时就开始解码音轨，等飞进仓门再起播基本已就绪，声音和画面几乎同步 */
+    if (T[i] && T[i].vid && T[i].vid.blob) vDecode(i, function(){});
     flyIn(i, true);
     return;
   }
@@ -1127,6 +1129,7 @@ function sizeProj(asp){
 function pauseVid(){
   try { U.pvid.pause(); } catch(e) {}
   try { if (U.pvbg) U.pvbg.pause(); } catch(e) {}
+  stopVidAB();
 }
 /* 垫底的那层模糊视频始终静音，跟着主画面起播/暂停/对齐进度 */
 function bgSync(){
@@ -1142,10 +1145,12 @@ function bgSync(){
   } catch(e) {}
   vGuard();
 }
-/* 视频原声走 Web Audio：元素层始终静音，不抢系统音频焦点（手机上一有带声音的视频起播，
-   系统就会把背景乐暂停，反复抢焦点还会卡顿/回开头）。声音由 MediaElementSource → 增益节点
-   送出来，电平和背景乐对齐（背景乐 0.2 × 母带 ≈ -31dB，视频按均值 -21dB 折算约 0.35） */
-var VVOL = .35, vC = null, vSrc = null, vG = null, vAM = null, vMuted = false, vSilT = 0, vBuf = null, vNoMute = false;
+/* 视频原声不进 <video> 元素出声：元素全程静音，微信才不会把背景乐暂停/抢走（每次抢占都卡一下音乐）。
+   声音优先走「音轨直解」：把视频文件里的音轨 decodeAudioData 成 AudioBuffer，用 Web Audio 单独播——
+   不碰任何媒体元素，微信完全不打断背景乐。个别内核解不了才退回元素 MediaElementSource + vGuard 自愈。
+   电平和背景乐对齐：背景乐 0.2 × 母带 ≈ -31dB，视频按均值 -21dB 折算约 0.35 */
+var VVOL = .35, vC = null, vSrc = null, vEG = null, vG = null, vAM = null, vAB = null, vMuted = false, vSilT = 0, vBuf = null, vNoMute = false;
+var vBufs = {}, vDecoding = {}, vOrder = [];
 function vRms(){
   try {
     if (!vAM) return -1;
@@ -1156,31 +1161,90 @@ function vRms(){
     return Math.sqrt(s / (vBuf.length / 4));
   } catch(e) { return -1; }
 }
-function vAudio(){
-  var v = U.pvid;
-  if (!v) return false;
+function vChain(){
   if (vG){ try { if (vC.state === "suspended" && vC.resume) vC.resume(); } catch(e) {} return true; }
   try {
     var A = window.AudioContext || window.webkitAudioContext;
     if (!A) return false;
     var c = vC = vC || new A();
-    var src = vSrc = vSrc || c.createMediaElementSource(v);
     var g = c.createGain(); g.gain.value = vMuted ? 0 : VVOL;
     var am = c.createAnalyser(); am.fftSize = 1024;
-    src.connect(g); g.connect(am);
+    g.connect(am);
     /* 直接进扬声器，绕开给音效用的压缩/失真总线 */
     var dest = c.destination, pr = Object.getPrototypeOf(dest), pc = pr && pr.connect, raw = pc && pc.__raw;
     if (raw) raw.call(am, dest); else am.connect(dest);
     vAM = am; vG = g;
     if (c.state === "suspended" && c.resume) { try { var r = c.resume(); if (r && r.catch) r.catch(function(){}); } catch(e) {} }
     return true;
-  } catch(e) { vG = null; vAM = null; return false; }
+  } catch(e) { vC = null; vG = null; vAM = null; return false; }
 }
-/* 个别内核会把元素的 muted 真的掐掉，导致增益节点收到的就是静音；
-   起播后测一小段电平，真有这种内核就把元素静音放开，声音继续从增益节点走 */
+/* 音轨解码结果缓存：只留最近两盘，防手机内存被拉爆 */
+function vTouch(i){
+  vOrder = vOrder.filter(function(k){ return k != i; }); vOrder.push(i);
+  while (vOrder.length > 2){ var k = +vOrder.shift(); if (k !== i) delete vBufs[k]; }
+}
+function vDecode(i, cb){
+  var d = T[i];
+  if (!d || !d.vid || !d.vid.blob){ cb(false); return; }
+  if (vBufs[i] === 0){ cb(false); return; }
+  if (vBufs[i]){ vTouch(i); cb(true); return; }
+  if (vDecoding[i]){ vDecoding[i].push(cb); return; }
+  if (!vChain()){ cb(false); return; }
+  var q = vDecoding[i] = [cb];
+  var flush = function(ok){
+    var L = q; vDecoding[i] = null;
+    for (var k = 0; k < L.length; k++){ try { L[k](ok); } catch(e) {} }
+  };
+  try {
+    d.vid.blob.arrayBuffer().then(function(ab){ return vC.decodeAudioData(ab); }).then(function(buf){
+      if (!buf || !(buf.duration > .05)) throw new Error("decode");
+      vBufs[i] = buf; vTouch(i); flush(true);
+    }).catch(function(){ vBufs[i] = 0; flush(false); });
+  } catch(e) { vBufs[i] = 0; flush(false); }
+}
+function stopVidAB(){
+  if (vAB){ try { vAB.onended = null; vAB.stop(); } catch(e) {} try { vAB.disconnect(); } catch(e) {} vAB = null; }
+}
+function startVidAB(i){
+  stopVidAB();
+  vDecode(i, function(ok){
+    var v = U.pvid;
+    if (!ok){ vFallbackPlay(i); return; }
+    if (PH !== "play" || curTape !== i || !PJ.open || !v || v.paused || v.ended || vAB) return;
+    try {
+      var buf = vBufs[i], off = Math.max(0, v.currentTime);
+      if (off >= buf.duration - .03) return;
+      var b = vC.createBufferSource();
+      b.buffer = buf; b.connect(vG);
+      b.start(0, off);
+      vAB = b;
+    } catch(e) {}
+  });
+}
+/* 解不了音轨的内核：退回元素出声（同上一版行为，微信可能打断一次背景乐） */
+function vFallbackPlay(i){
+  var v = U.pvid; if (!v) return;
+  if (vAudio()) { try { if (vEG) vEG.gain.value = 1; v.muted = !vNoMute; v.volume = 1; } catch(e) {} vSilT = 0; }
+  else { try { v.muted = false; v.volume = 1; } catch(e) {} }
+}
+function vAudio(){
+  var v = U.pvid;
+  if (!v) return false;
+  if (vSrc){ try { if (vC.state === "suspended" && vC.resume) vC.resume(); } catch(e) {} return true; }
+  if (!vChain()) return false;
+  try {
+    var src = vSrc = vC.createMediaElementSource(v);
+    /* 元素链先过一道独立闸门再汇入 vG：换回音轨直解时把闸门关死，
+       个别不认 muted 的内核也不会和 AudioBuffer 叠成双声 */
+    if (!vEG){ vEG = vC.createGain(); vEG.gain.value = 1; vEG.connect(vG); }
+    src.connect(vEG);
+    return true;
+  } catch(e) { vSrc = null; return false; }
+}
+/* 只服务回退模式：个别内核把 muted 的信号也真掐掉时，把元素静音放开，声音继续从增益节点走 */
 function vGuard(){
   var v = U.pvid;
-  if (!vG || !v || v.paused || v.ended || v.currentTime < .25 || v.muted !== true) return;
+  if (!vSrc || vAB || !vG || !v || v.paused || v.ended || v.currentTime < .25 || v.muted !== true) return;
   try { if (!(vG.gain.value > 0)) return; } catch(e) {}
   var r = vRms();
   if (r < 0) return;
@@ -1203,11 +1267,13 @@ function buildProj(i, mode){
     vMuted = false; vSilT = 0;
     U.pmute.classList.remove("off"); U.pmute.textContent = "声音";
     var src = d.vid.url;
-    /* 元素层静音、声音走 Web Audio 增益（见 vAudio）；万一挂不上才退回原生出声。
-       内核若真把 muted 的信号也掐了，vGuard 会放开元素静音并记下（vNoMute），之后不再折腾 */
-    if (vAudio()) {
-      try { v.muted = !vNoMute; v.volume = 1; } catch(e) {}
+    /* 元素只出画面不出声（禁音），声音走音轨直解（见 vDecode）；解不了的视频退回元素
+       MediaElementSource；连 AudioContext 都挂不上才退回原生出声 */
+    if (vChain()) {
+      try { v.muted = true; v.volume = 1; } catch(e) {}
       try { vG.gain.value = VVOL; } catch(e) {}
+      if (vEG){ try { vEG.gain.value = 0; } catch(e) {} }
+      if (vBufs[i] === 0) vFallbackPlay(i);
     } else {
       try { v.muted = false; v.volume = 1; } catch(e) {}
     }
@@ -1295,6 +1361,8 @@ function playTape(i){
       U.proj.classList.add("blocked"); hint("轻点画面，开始播放"); bgSync();
     });
     expandProj(i, null, true);
+    /* 放在 expandProj 之后：预解码命中时 vDecode 回调是同步的，要等 PJ.open 置真 */
+    startVidAB(i);
   } else {
     expandProj(i, function(){
       seq(9200, function(){ if (PH === "play" && curTape === i) endTape(i); });
@@ -1497,10 +1565,12 @@ function bindInputs(){
   U.pstart.addEventListener("pointerdown", function(e){ e.stopPropagation(); });
   U.pstart.addEventListener("click", function(e){
     e.stopPropagation();
-    vAudio();
     var pr = null;
     try { pr = U.pvid.play(); } catch(x) {}
-    var ok = function(){ U.proj.classList.remove("blocked"); hint("轻点画面，快进一点"); bgSync(); };
+    var ok = function(){
+      U.proj.classList.remove("blocked"); hint("轻点画面，快进一点"); bgSync();
+      if (curTape >= 0) startVidAB(curTape);
+    };
     if (pr && pr.then) pr.then(ok, function(){});
     else ok();
   });
@@ -1512,6 +1582,14 @@ function bindInputs(){
   });
   U.pvid.addEventListener("ended", function(){
     if (PH === "play" && curTape >= 0 && T[curTape] && T[curTape].vid) endTape(curTape);
+  });
+  /* 系统把视频暂停（切后台/来电等）时音轨也要停，回来还在播就按进度重新对齐 */
+  U.pvid.addEventListener("pause", function(){
+    if (PH === "play") stopVidAB();
+  });
+  document.addEventListener("visibilitychange", function(){
+    if (document.hidden) stopVidAB();
+    else if (PH === "play" && curTape >= 0 && U.pvid && !U.pvid.paused) startVidAB(curTape);
   });
   ["play", "playing", "pause", "seeked", "timeupdate"].forEach(function(ev){
     U.pvid.addEventListener(ev, bgSync);
@@ -1568,6 +1646,7 @@ function poseSetup(p){
       if (T[0].vid){
         try { var pr = U.pvid.play(); if (pr && pr.catch) pr.catch(function(){}); } catch(e) {}
         bgSync();
+        startVidAB(0);
       }
     });
     return;
@@ -1602,7 +1681,7 @@ function loadVids(done){
             var rec = g.result;
             if (rec && rec.kind === "vid" && rec.blob){
               try {
-                VID[idx] = { url: URL.createObjectURL(rec.blob), iw: rec.iw || 1280, ih: rec.ih || 720, dur: rec.dur || 0 };
+                VID[idx] = { url: URL.createObjectURL(rec.blob), blob: rec.blob, iw: rec.iw || 1280, ih: rec.ih || 720, dur: rec.dur || 0 };
                 if (T[idx]) T[idx].vid = VID[idx];
               } catch(e) {}
             }
@@ -1669,6 +1748,7 @@ window.__tv = {
       vw: v.videoWidth, vh: v.videoHeight, vt: +v.currentTime.toFixed(2), vp: v.paused,
       vm: vG ? vMuted : v.muted, vmEl: v.muted, va: !!vG, vrms: vG ? +vRms().toFixed(5) : -1,
       vvol: vG ? +vG.gain.value.toFixed(3) : null,
+      vab: !!vAB, vdec: vBufs[curTape] === 0 ? "fail" : (vBufs[curTape] ? "ok" : (vDecoding[curTape] ? "busy" : "")), vfb: !!vSrc,
       bg: b ? { w: b.videoWidth, h: b.videoHeight, t: +b.currentTime.toFixed(2), p: b.paused, muted: b.muted,
         show: !!b.offsetParent } : null };
   }
