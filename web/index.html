@@ -1,4 +1,4 @@
-<!doctype html><html><head><meta charset=utf8><meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover"><style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}</style></head><body>
+<!doctype html><html lang="zh-CN"><head><meta charset=utf8><meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover"><meta name="description" content="生日惊喜工厂：在浏览器里一步步配置专属生日礼物网页，包含相册、视频、刮刮乐、蛋糕、礼物、手写信和灯墙等互动环节。"><style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}</style></head><body>
 <title>生日网站配置台 · 合并版</title>
 <link rel="stylesheet" href="fonts/lc.css" media="print" onload="this.media='all'">
 <meta name="claude:viewport-fit-sides" content="cover">
@@ -122,71 +122,108 @@ button:focus-visible,input:focus-visible,textarea:focus-visible,.tile:focus-visi
 .frame .fx>*{position:absolute}
 .frame.fxrun iframe{transition:none}
 .frame.fxrun{background:#efe7da}
-/* 转场道具 1：快门·白边拍立得 */
-.fx .f-shutter-sheet{inset:0;background:#fdf8ee}
-.fx .f-vf{left:9%;top:9%;right:9%;bottom:9%}
-.fx .f-vf i{position:absolute;width:9%;height:15%;border:0 solid rgba(255,255,255,.96)}
-.fx .f-vf i:nth-child(1){left:0;top:0;border-left-width:.36cqw;border-top-width:.36cqw;border-top-left-radius:.7cqw}
-.fx .f-vf i:nth-child(2){right:0;top:0;border-right-width:.36cqw;border-top-width:.36cqw;border-top-right-radius:.7cqw}
-.fx .f-vf i:nth-child(3){left:0;bottom:0;border-left-width:.36cqw;border-bottom-width:.36cqw;border-bottom-left-radius:.7cqw}
-.fx .f-vf i:nth-child(4){right:0;bottom:0;border-right-width:.36cqw;border-bottom-width:.36cqw;border-bottom-right-radius:.7cqw}
-.fx .f-flash{inset:0;background:#fffdf6}
-.fx .f-matte{inset:0;box-sizing:border-box;border-radius:3.2cqw;border:1.05cqw solid #fffdf8;box-shadow:0 .9cqw 2.6cqw rgba(70,45,20,.3)}
-/* 转场道具 2：呼出的白雾与大雪花 */
-.fx .f-fog{left:-15%;top:0;width:130%;height:190%;background:radial-gradient(64% 46% at 50% 50%,rgba(238,244,252,.99) 0%,rgba(238,244,252,.99) 52%,rgba(238,244,252,.8) 66%,rgba(238,244,252,0) 84%)}
-.fx .f-flake{color:#fff}
-.fx .f-flake svg{display:block;width:100%;height:100%}
-/* 转场道具 3：大胶片（上下齿孔 + 五格小画） */
-.fx .f-strip{left:50%;top:50%;width:190%;height:140%;margin:-70% 0 0 -95%;background:#231b17;box-shadow:inset 0 0 0 .35cqw #3b2d23,0 0 3cqw rgba(0,0,0,.45);overflow:hidden}
-.fx .f-strip::before,.fx .f-strip::after{content:"";position:absolute;left:0;right:0;height:6%;background:repeating-linear-gradient(90deg,rgba(0,0,0,0) 0 .85cqw,#f4e8d3 .85cqw 2.25cqw,rgba(0,0,0,0) 2.25cqw 3.3cqw)}
-.fx .f-strip::before{top:2.6%}
-.fx .f-strip::after{bottom:2.6%}
-.fx .f-fr{position:absolute;top:16%;height:66%;width:22.5%;border-radius:.6cqw;overflow:hidden;box-shadow:0 0 0 .22cqw rgba(255,240,220,.14)}
-.fx .f-fr::before{content:"";position:absolute;left:16%;top:14%;width:24%;aspect-ratio:1;border-radius:50%;background:rgba(255,250,235,.72)}
-.fx .f-fr::after{content:"";position:absolute;left:-6%;right:-6%;bottom:-28%;height:70%;border-radius:50% 50% 0 0/78% 78% 0 0;background:rgba(46,44,92,.24)}
-.fx .f-fr:nth-child(1){left:2%;background:linear-gradient(160deg,#8fbfe8,#e2edf7)}
-.fx .f-fr:nth-child(2){left:21.6%;background:linear-gradient(160deg,#f0bd7c,#fbe5c2)}
-.fx .f-fr:nth-child(3){left:41.2%;background:linear-gradient(160deg,#9fd3b8,#e4f2e9)}
-.fx .f-fr:nth-child(4){left:60.8%;background:linear-gradient(160deg,#f1adc0,#fbe1e7)}
-.fx .f-fr:nth-child(5){left:80.4%;background:linear-gradient(160deg,#b3a3de,#ebe3f9)}
-/* 转场道具 4：老电视黑幕、亮线与信号条 */
-.fx .f-dhalf{left:0;width:100%;height:50.5%;background:#06080e}
-.fx .f-dtop{top:0}
-.fx .f-dbot{bottom:0}
-.fx .f-line{left:0;top:50%;width:100%;height:max(.5cqw,3px);margin-top:calc(max(.5cqw,3px) / -2);background:#fff;border-radius:99px;box-shadow:0 0 1.2cqw .3cqw rgba(255,255,255,.9),0 0 3cqw 1cqw rgba(170,210,255,.55)}
-.fx .f-scan{left:0;top:0;width:100%;height:26%;background:url(xmas/grain.png) repeat;background-size:14cqw 14cqw;opacity:.55;mix-blend-mode:screen}
-.fx .f-scan::after{content:"";position:absolute;inset:0;background:linear-gradient(rgba(255,255,255,0),rgba(255,255,255,.38) 50%,rgba(255,255,255,0))}
-/* 转场道具 5：左右两片霜玻璃 */
-.fx .f-fz{top:-3%;height:106%;width:62%;background:radial-gradient(56% 42% at 30% 26%,rgba(255,255,255,.96),rgba(255,255,255,0) 62%),radial-gradient(48% 40% at 74% 72%,rgba(255,255,255,.85),rgba(255,255,255,0) 64%),radial-gradient(40% 36% at 58% 16%,rgba(255,255,255,.8),rgba(255,255,255,0) 62%),linear-gradient(180deg,#e6eff8,#cdddec)}
-.fx .f-fz.l{left:0;-webkit-mask-image:linear-gradient(90deg,#000 0 86%,rgba(0,0,0,0) 100%);mask-image:linear-gradient(90deg,#000 0 86%,rgba(0,0,0,0) 100%)}
-.fx .f-fz.r{right:0;-webkit-mask-image:linear-gradient(270deg,#000 0 86%,rgba(0,0,0,0) 100%);mask-image:linear-gradient(270deg,#000 0 86%,rgba(0,0,0,0) 100%)}
-.fx .f-fzc{position:absolute;color:rgba(255,255,255,.92)}
-.fx .f-fzc svg{display:block;width:100%;height:100%}
+/* ===== 换关转场道具：11 段各 2–3 秒的小过场（只动 transform / opacity；长度全用 cqw = 画面宽度的 1%） ===== */
 .fx .f-cover{inset:0;background:#efe7da}
-/* 转场道具 6：上下两张撕边牛皮纸 */
-.fx .f-torn{left:-4%;width:108%;height:58%;background-color:#e9cfa6;background-image:linear-gradient(180deg,rgba(255,255,255,.24),rgba(120,70,20,.08));box-shadow:0 .3cqw 1cqw rgba(70,45,20,.25);overflow:hidden}
-.fx .f-torn::before,.fx .f-flapq::before{content:"";position:absolute;inset:0;background:url(xmas/grain.png) repeat;background-size:16cqw 16cqw;opacity:.14;mix-blend-mode:multiply;pointer-events:none}
-.fx .f-torn.t{top:-3%}
-.fx .f-torn.b{bottom:-3%}
-/* 转场道具 7：四个包装角 + 红条纹丝带 + 蝴蝶结 */
-.fx .f-flapq{width:52%;height:52%;background-color:#dcb98c;background-image:linear-gradient(135deg,rgba(255,255,255,.3),rgba(110,65,25,.12));overflow:hidden}
-.fx .f-flapq.tl{left:-1%;top:-1%}
-.fx .f-flapq.tr{left:49%;top:-1%}
-.fx .f-flapq.bl{left:-1%;top:49%}
-.fx .f-flapq.br{left:49%;top:49%}
-.fx .f-rh{left:0;top:50%;width:100%;height:4.6%;margin-top:-2.3%;background:repeating-linear-gradient(45deg,#c2413a 0 1.3cqw,#f4dab2 1.3cqw 1.9cqw);box-shadow:0 .2cqw .8cqw rgba(60,20,10,.3)}
-.fx .f-rv{top:0;left:50%;width:4.6%;height:100%;margin-left:-2.3%;background:repeating-linear-gradient(45deg,#c2413a 0 1.3cqw,#f4dab2 1.3cqw 1.9cqw);box-shadow:0 .2cqw .8cqw rgba(60,20,10,.3)}
-.fx .f-bow{left:50%;top:50%;width:11cqw;height:8cqw}
-.fx .f-bow svg{display:block;width:100%;height:100%}
-/* 转场道具 8：奶油信封 + 封口三角 + 红色火漆 */
-.fx .f-env{inset:0;background:#f6ecd8;overflow:hidden}
-.fx .f-env::before{content:"";position:absolute;inset:0;background:url(xmas/grain.png) repeat;background-size:16cqw 16cqw;opacity:.13;mix-blend-mode:multiply;pointer-events:none}
-.fx .f-eflap{position:absolute;left:0;top:0;width:100%;height:62%;background:linear-gradient(180deg,#eedcbd,#e2cca4);clip-path:polygon(0 0,100% 0,50% 100%);transform-origin:50% 0}
-.fx .f-wax{position:absolute;left:50%;top:58%;width:9.6cqw;height:9.6cqw;margin:-4.8cqw 0 0 -4.8cqw;border-radius:50%;background:radial-gradient(circle at 38% 32%,#e4614f 0%,#c2413a 46%,#9c2f29 100%);box-shadow:0 .25cqw .5cqw rgba(70,20,15,.42),inset 0 0 0 .55cqw rgba(255,190,160,.25),inset 0 0 0 1.05cqw #b43a32;display:grid;place-items:center;color:#ffd9c9}
-.fx .f-wax svg{display:block;width:46%;height:46%}
-/* 转场道具 9：夜色与五颗彩灯 */
-.fx .f-night{inset:0;background:#0b1022}
-.fx .f-bulb{width:2.3cqw;height:2.3cqw;border-radius:50%;background:radial-gradient(circle at 38% 32%,#fff 0 12%,var(--c) 42%,rgba(30,25,50,.9) 80%);box-shadow:0 0 1.2cqw .35cqw var(--h,rgba(255,255,255,.6)),0 0 3cqw 1cqw var(--h2,rgba(255,255,255,.2))}
+/* 1 进拍立得：取景框合拢 → 闪光 → 白边相纸落下、显影、涨满全屏 */
+.fx .f-vg{inset:0;background:radial-gradient(88% 86% at 50% 50%,rgba(30,18,8,0) 50%,rgba(30,18,8,.46) 100%)}
+.fx .f-vf{left:11%;top:12%;right:11%;bottom:12%}
+.fx .f-vf i{position:absolute;width:9%;height:15%;border:0 solid rgba(255,255,255,.97)}
+.fx .f-vf i:nth-child(1){left:0;top:0;border-left-width:.4cqw;border-top-width:.4cqw;border-top-left-radius:.8cqw}
+.fx .f-vf i:nth-child(2){right:0;top:0;border-right-width:.4cqw;border-top-width:.4cqw;border-top-right-radius:.8cqw}
+.fx .f-vf i:nth-child(3){left:0;bottom:0;border-left-width:.4cqw;border-bottom-width:.4cqw;border-bottom-left-radius:.8cqw}
+.fx .f-vf i:nth-child(4){right:0;bottom:0;border-right-width:.4cqw;border-bottom-width:.4cqw;border-bottom-right-radius:.8cqw}
+.fx .f-focus{left:50%;top:50%;width:11cqw;height:11cqw;margin:-5.5cqw 0 0 -5.5cqw;border:.34cqw solid rgba(255,255,255,.96);border-radius:1.1cqw;box-shadow:inset 0 0 0 .9cqw rgba(255,255,255,.14)}
+.fx .f-recdot{left:13.5%;top:14%;display:flex;align-items:center;gap:.7cqw;color:#fff;font:600 2.1cqw/1 ui-monospace,Consolas,monospace;letter-spacing:.12em;text-shadow:0 0 .6cqw rgba(0,0,0,.5)}
+.fx .f-recdot b{width:1.5cqw;height:1.5cqw;border-radius:50%;background:#ff4b3a;box-shadow:0 0 1cqw rgba(255,75,58,.8)}
+.fx .f-flash{inset:0;background:#fffdf6}
+.fx .f-matte{inset:0;box-sizing:border-box;border-radius:1.4cqw;border:.55cqw solid #fdfaf1;border-bottom-width:3.5cqw;box-shadow:0 1.1cqw 3cqw rgba(60,38,14,.34)}
+.fx .f-dev{position:absolute;inset:0;border-radius:.8cqw;background:linear-gradient(160deg,#fffdf7,#f4ecdb)}
+/* 2 进雪地：整幅画面缩成一颗雪花球，摇一摇，再“啪”地化开成雪原 */
+.fx .f-iris{--ic:#0e1830;--ic0:rgba(14,24,48,0);position:absolute;inset:0}
+.fx .f-iris.frosty{--ic:#e1edf7;--ic0:rgba(225,237,247,0)}
+.fx .f-im{position:absolute;background:var(--ic)}
+.fx .f-im.t{left:-600cqw;right:-600cqw;top:-600cqw;height:614.075cqw}
+.fx .f-im.b{left:-600cqw;right:-600cqw;bottom:-600cqw;height:614.075cqw}
+.fx .f-im.l{left:-600cqw;top:-600cqw;bottom:-600cqw;width:635.95cqw}
+.fx .f-im.r{right:-600cqw;top:-600cqw;bottom:-600cqw;width:635.95cqw}
+.fx .f-hole{position:absolute;left:35.45cqw;top:13.575cqw;width:29.1cqw;height:29.1cqw;background:radial-gradient(circle at 14.55cqw 14.55cqw,var(--ic0) 0 13.86cqw,var(--ic) 14.02cqw)}
+.fx .f-glass{left:50%;top:50%;width:28.1cqw;height:28.1cqw;margin:-14.05cqw 0 0 -14.05cqw;border-radius:50%;border:.34cqw solid rgba(255,255,255,.42);box-shadow:inset -1.4cqw -1.8cqw 3cqw rgba(8,16,40,.55),inset 1cqw 1.2cqw 2.2cqw rgba(255,255,255,.22),0 0 3cqw rgba(140,180,255,.25)}
+.fx .f-glass::before{content:"";position:absolute;left:15%;top:9%;width:36%;height:20%;border-radius:50%;background:radial-gradient(closest-side,rgba(255,255,255,.78),rgba(255,255,255,0));transform:rotate(-24deg)}
+.fx .f-globeclip{left:50%;top:50%;width:28.1cqw;height:28.1cqw;margin:-14.05cqw 0 0 -14.05cqw;border-radius:50%;overflow:hidden}
+.fx .f-orbit{position:absolute;left:50%;top:50%;width:0;height:0}
+.fx .f-orbit b{position:absolute;border-radius:50%;background:radial-gradient(circle at 36% 30%,#fff 0 30%,#e6eefb 60%,#c6d8ee 100%);box-shadow:0 0 .5cqw rgba(255,255,255,.8)}
+.fx .f-stand{left:50%;top:50%;width:12cqw;height:3.2cqw;margin:11.6cqw 0 0 -6cqw;border-radius:0 0 2.6cqw 2.6cqw/.2cqw .2cqw 1.8cqw 1.8cqw;background:linear-gradient(180deg,#8f6f47,#5d452a);box-shadow:0 .5cqw 1.4cqw rgba(0,0,0,.45)}
+.fx .f-bp{position:absolute;border-radius:50%;background:radial-gradient(circle,#fff 0 30%,rgba(235,244,255,.9) 55%,rgba(235,244,255,0) 100%)}
+/* 3 进胶片：倒数片头 3-2-1 → 整条片头向上卷走，胶片页跟着升上来 */
+.fx .f-leader{inset:0;background:#efe3cc;overflow:hidden}
+.fx .f-leader::before,.fx .f-leader::after{content:"";position:absolute;left:0;right:0;height:5.4%;background:repeating-linear-gradient(90deg,rgba(0,0,0,0) 0 1.15cqw,#2a2219 1.15cqw 2.9cqw,rgba(0,0,0,0) 2.9cqw 4.2cqw);opacity:.85}
+.fx .f-leader::before{top:2.4%}
+.fx .f-leader::after{bottom:2.4%}
+.fx .f-lcross{position:absolute;left:50%;top:50%;width:25cqw;height:25cqw;margin:-12.5cqw 0 0 -12.5cqw}
+.fx .f-lcross svg{display:block;width:100%;height:100%}
+.fx .f-sweep{position:absolute;left:50%;top:50%;width:52cqw;height:52cqw;margin:-26cqw 0 0 -26cqw;border-radius:50%;background:conic-gradient(from 0deg,rgba(42,34,25,.17) 0 25%,rgba(42,34,25,0) 25% 100%)}
+.fx .f-num{position:absolute;inset:0;display:grid;place-items:center;font:700 23cqw/1 Georgia,"Times New Roman",serif;color:#2a2219}
+.fx .f-grain{position:absolute;inset:0;background:url(xmas/grain.png) repeat;background-size:14cqw 14cqw;mix-blend-mode:multiply;opacity:.16}
+/* 4 胶片 → 雪地：一颗雪球滚过来“啪”地糊满屏幕 → 雪块四散，雪原露出来 */
+.fx .f-ball{left:0;top:0;width:10cqw;height:10cqw;border-radius:50%;background:radial-gradient(circle at 36% 30%,#fff 0 22%,#eef4fb 46%,#c7d8ea 78%,#a9c0d8 100%);box-shadow:inset -1cqw -1.2cqw 2cqw rgba(90,120,160,.35)}
+.fx .f-splat{inset:0;background:radial-gradient(120% 100% at 50% 46%,#fff 0%,#f2f7fd 58%,#dcebf8 100%)}
+.fx .f-chunk{position:absolute;border-radius:50%;background:radial-gradient(circle at 36% 30%,#f2f8ff 0 30%,#c2d9ef 100%);box-shadow:0 .2cqw .7cqw rgba(110,145,190,.4)}
+.fx .f-ring{left:50%;top:50%;width:20cqw;height:20cqw;margin:-10cqw 0 0 -10cqw;border-radius:50%;border:1.2cqw solid rgba(176,206,238,.95);box-shadow:0 0 1.2cqw rgba(150,185,225,.6)}
+/* 5 进录像带：雪地失步抖成雪花屏 → 六条横带左右错开滑走，VHS 的 PLAY 字样弹出来 */
+.fx .f-static{inset:0;background-color:#c3c7d0;background-image:repeating-linear-gradient(0deg,rgba(0,0,0,.2) 0 .2cqw,rgba(255,255,255,0) .2cqw .56cqw),url(xmas/grain.png);background-size:auto,9cqw 9cqw}
+.fx .f-snowbar{left:-10%;top:0;width:120%;height:20%;background:radial-gradient(60% 100% at 50% 50%,rgba(255,255,255,.75),rgba(255,255,255,0))}
+.fx .f-sb{left:0;width:100%;background-color:#c3c7d0;background-image:repeating-linear-gradient(0deg,rgba(0,0,0,.2) 0 .2cqw,rgba(255,255,255,0) .2cqw .56cqw),url(xmas/grain.png);background-size:auto,9cqw 9cqw;background-position:0 var(--py,0),0 var(--px,0)}
+.fx .f-vtear{left:0;width:100%;height:7%;background:linear-gradient(rgba(255,255,255,0),rgba(255,255,255,.85) 45%,rgba(210,225,245,.5) 60%,rgba(255,255,255,0))}
+.fx .f-osd{left:6%;top:8%;color:#f4f7ff;font:700 3.1cqw/1.15 ui-monospace,"Courier New",Consolas,monospace;letter-spacing:.14em;text-shadow:0 0 .7cqw rgba(140,190,255,.9),.14cqw .14cqw 0 rgba(0,0,0,.55)}
+.fx .f-osd b{display:block;font-size:1.55cqw;opacity:.85;letter-spacing:.2em;margin-top:.5cqw}
+/* 6 进刮霜窗：起雾结霜 → 一团暖气从中间之字形把霜一点点化开 */
+.fx .f-frost{inset:0;background:radial-gradient(120% 110% at 50% 46%,#f2f8fd 0%,#e3eef8 52%,#d2e2f0 100%)}
+.fx .f-fc{position:absolute;color:#fff}
+.fx .f-fc svg{display:block;width:100%;height:100%}
+/* 7 进老虎机：三条滚轮左右滑进来，各转出一个 7 → 停稳后像卷帘一样滑走 */
+.fx .f-band{left:0;width:100%;background:linear-gradient(180deg,#a1303e,#7c1f2c 55%,#63161f);box-shadow:inset 0 .35cqw 0 rgba(255,214,140,.5),inset 0 -.35cqw 0 rgba(50,8,14,.6)}
+.fx .f-bwin{position:absolute;left:16%;right:16%;top:10%;bottom:10%;border-radius:1.1cqw;overflow:hidden;background:#fff5e2;box-shadow:inset 0 0 0 .4cqw #f0c15a,inset 0 1cqw 2cqw rgba(90,40,10,.25)}
+.fx .f-reel{position:absolute;left:0;top:0;width:100%}
+.fx .f-sym{height:15cqw;display:flex;align-items:center;justify-content:center;font:700 10.5cqw/1 Georgia,"Times New Roman",serif}
+.fx .f-glint{position:absolute;inset:0;background:radial-gradient(60% 70% at 50% 50%,rgba(255,236,170,.92),rgba(255,236,170,0) 75%)}
+/* 8 进拼贴蛋糕：一张格子纸拍上来 → 剪刀沿着虚线剪开 → 两半纸落下，拼贴蛋糕露出来 */
+.fx .f-paper2{inset:0;background-color:#fbf8f0;background-image:linear-gradient(rgba(120,150,190,.15) .14cqw,rgba(0,0,0,0) .14cqw),linear-gradient(90deg,rgba(120,150,190,.15) .14cqw,rgba(0,0,0,0) .14cqw);background-size:2.5cqw 2.5cqw}
+.fx .f-sheet{inset:0;box-shadow:0 1.4cqw 3.4cqw rgba(60,40,20,.35)}
+.fx .f-tape{position:absolute;width:9cqw;height:2.6cqw;background:repeating-linear-gradient(45deg,rgba(244,196,92,.82) 0 1cqw,rgba(252,224,140,.82) 1cqw 2cqw);box-shadow:0 .2cqw .5cqw rgba(40,25,10,.25)}
+.fx .f-tape.t1{left:6%;top:7%;transform:rotate(-24deg)}
+.fx .f-tape.t2{right:7%;bottom:8%;transform:rotate(-18deg)}
+.fx .f-cut{left:50%;top:0;width:.5cqw;height:100%;margin-left:-.25cqw;background:repeating-linear-gradient(180deg,#b7a48a 0 1.5cqw,rgba(0,0,0,0) 1.5cqw 2.9cqw);transform-origin:50% 0}
+.fx .f-sciss{left:50%;top:0;width:7cqw;height:9cqw;margin-left:-3.5cqw}
+.fx .f-sciss::before{content:"";position:absolute;left:50%;top:50%;width:1.5cqw;height:1.5cqw;margin:-.75cqw 0 0 -.75cqw;border-radius:50%;background:#5d6b7c;box-shadow:0 0 0 .22cqw rgba(255,255,255,.6)}
+.fx .f-sciss i{position:absolute;left:50%;top:50%;width:1.05cqw;height:7.6cqw;margin-left:-.52cqw;border-radius:.5cqw .5cqw .2cqw .2cqw;transform-origin:50% 0;background:linear-gradient(180deg,#e3e8ef,#a9b5c3 55%,#7c8b9d);clip-path:polygon(0 0,100% 0,100% 70%,50% 100%,0 70%)}
+.fx .f-bit{position:absolute;width:1.5cqw;height:1.1cqw;background:#fbf8f0;box-shadow:0 .2cqw .5cqw rgba(60,40,20,.25);border-radius:.2cqw}
+.fx .f-bit.pk{background:#f6c9d6}
+.fx .f-bit.mt{background:#bfe3d4}
+.fx .f-bit.kr{background:#ecd3ad}
+.fx .f-half{top:0;width:50%;height:100%;background-color:#fbf8f0;background-image:linear-gradient(rgba(120,150,190,.15) .14cqw,rgba(0,0,0,0) .14cqw),linear-gradient(90deg,rgba(120,150,190,.15) .14cqw,rgba(0,0,0,0) .14cqw);background-size:2.5cqw 2.5cqw;box-shadow:0 1cqw 2.4cqw rgba(60,40,20,.3)}
+.fx .f-half.l{left:0;border-right:.3cqw dashed #b7a48a}
+.fx .f-half.r{right:0;border-left:.3cqw dashed #b7a48a}
+/* 9 进礼物：拉炮“砰”地炸开满屏彩纸 → 彩纸纷纷落下，礼物房间露出来 */
+.fx .f-cone{left:3%;bottom:9%;width:9cqw;height:13cqw;background:repeating-linear-gradient(115deg,#e9b84c 0 1.3cqw,#c9483c 1.3cqw 2.6cqw);clip-path:polygon(0 100%,100% 0,100% 100%);transform-origin:100% 100%}
+.fx .f-burstw{inset:0;background:radial-gradient(80% 80% at 30% 70%,#fff8e6 0%,#ffe9bd 45%,#ffe0a8 100%)}
+.fx .f-cf{position:absolute;border-radius:.18cqw}
+.fx .f-str{position:absolute;width:7.4cqw;height:2.7cqw}
+.fx .f-str svg{display:block;width:100%;height:100%}
+.fx .f-spk{left:50%;top:50%;width:19cqw;height:19cqw;margin:-9.5cqw 0 0 -9.5cqw;border-radius:50%;background:conic-gradient(from 0deg,rgba(255,220,140,0) 0 6deg,rgba(255,228,160,.85) 6deg 12deg,rgba(255,220,140,0) 12deg 45deg)}
+/* 10 进手写信：信纸抽上来，钢笔落笔写下一行字 → 信纸像书页一样翻过去 */
+.fx .f-paper3{inset:0;background-color:#f8efdc;background-image:repeating-linear-gradient(180deg,rgba(0,0,0,0) 0 4.1cqw,rgba(150,110,70,.2) 4.1cqw 4.24cqw);box-shadow:0 -1.2cqw 3cqw rgba(60,40,20,.3);transform-origin:0% 50%;overflow:hidden}
+.fx .f-rules{position:absolute;left:12%;top:0;bottom:0;width:.22cqw;background:rgba(196,90,70,.35)}
+.fx .f-inc{position:absolute;left:16%;top:34%;width:68%;height:14cqw;color:#2c3157}
+.fx .f-inc svg{display:block;width:100%;height:100%;overflow:visible}
+.fx .f-nib{position:absolute;left:0;top:0;width:4.6cqw;height:7.1cqw;opacity:0}
+.fx .f-nib svg{display:block;width:100%;height:100%}
+.fx .f-shade{position:absolute;inset:0;background:linear-gradient(90deg,rgba(40,24,10,.5),rgba(40,24,10,0) 70%);opacity:0}
+/* 11 进灯墙：幕暗下来，灯绳垂下来晃了晃、被拉一下——“咔”，灯丝闪两下亮起来 */
+.fx .f-dark{inset:0;background:radial-gradient(90% 80% at 50% 42%,#0d1326 0%,#070a16 70%)}
+.fx .f-cord{left:50%;top:0;width:.36cqw;height:26cqw;margin-left:-.18cqw;background:linear-gradient(180deg,#b7a37c,#8f7b55);transform-origin:50% 0}
+.fx .f-bead{position:absolute;left:50%;top:25.2cqw;width:3cqw;height:3cqw;margin-left:-1.5cqw;border-radius:50%;background:radial-gradient(circle at 36% 30%,#fff3d6 0 18%,#e9bd7a 46%,#a8763d 100%);box-shadow:0 .3cqw .9cqw rgba(0,0,0,.5),0 0 1.6cqw rgba(255,210,140,.45)}
+.fx .f-flare{left:50%;top:46%;width:110cqw;height:110cqw;margin:-55cqw 0 0 -55cqw;border-radius:50%;background:radial-gradient(circle,rgba(255,228,170,.85) 0%,rgba(255,196,110,.38) 26%,rgba(255,170,90,.1) 48%,rgba(255,170,90,0) 66%)}
+.fx .f-sp{position:absolute;width:1cqw;height:1cqw;border-radius:50%;background:radial-gradient(circle,#fff 0 25%,rgba(255,226,166,.9) 50%,rgba(255,200,110,0) 100%)}
 /* 拍立得手账：左下角一叠小拍立得 + 收进手账的飞出动画（只在全屏播放整站时出现，不挡底部提示） */
 .frame .poladeck{position:absolute;z-index:19;left:2.6%;bottom:5%;display:none;flex-direction:column;align-items:center;gap:.32cqw;padding:0;border:0;background:none;cursor:pointer;-webkit-tap-highlight-color:transparent;font:inherit;color:inherit}
 .frame .poladeck.on{display:flex}
@@ -754,8 +791,15 @@ var TPL = {};
 function fetchRetry(url, opt, n){ n = n == null ? 3 : n;
   return fetch(url, opt).then(function(r){ if (!r.ok && r.status !== 404 && n > 0) throw new Error("http " + r.status); return r; })
     .catch(function(e){ if (n <= 0) throw e; return new Promise(function(ok){ setTimeout(ok, (4 - n) * 1500); }).then(function(){ return fetchRetry(url, opt, n - 1); }); }); }
+var CLEAN = "<script>(function(){var W=window,A=[],I={},S=[],U={},C=W.AudioContext||W.webkitAudioContext;"
+ + "if(C){var AC=function(){var c=new C();A.push(c);return c;};AC.prototype=C.prototype;try{W.AudioContext=AC;}catch(e){}try{if(W.webkitAudioContext)W.webkitAudioContext=AC;}catch(e){}}"
+ + "var si=W.setInterval,ci=W.clearInterval;W.setInterval=function(){var id=si.apply(W,arguments);I[id]=1;return id;};W.clearInterval=function(id){delete I[id];return ci.call(W,id);};"
+ + "var md=navigator.mediaDevices;if(md&&md.getUserMedia){var g=md.getUserMedia.bind(md);md.getUserMedia=function(){return g.apply(md,arguments).then(function(s){S.push(s);return s;});};}"
+ + "var co=W.URL&&URL.createObjectURL,ro=W.URL&&URL.revokeObjectURL;if(co){URL.createObjectURL=function(o){var u=co.call(URL,o);try{if(!(W.MediaSource&&o instanceof W.MediaSource)&&!(W.SourceBuffer&&o instanceof W.SourceBuffer))U[u]=1;}catch(e){}return u;};URL.revokeObjectURL=function(u){delete U[u];return ro.call(URL,u);};}"
+ + "function clean(){try{for(var k in I){ci.call(W,+k);}I={};}catch(e){}try{for(var i=0;i<A.length;i++){try{if(A[i].state!==\"closed\")A[i].close();}catch(e){}}A=[];}catch(e){}try{for(var j=0;j<S.length;j++){try{S[j].getTracks().forEach(function(t){t.stop();});}catch(e){}}S=[];}catch(e){}try{for(var u in U){try{ro.call(URL,u);}catch(e){}}U={};}catch(e){}try{var m=document.querySelectorAll(\"video,audio\");for(var n=0;n<m.length;n++){try{m[n].pause();m[n].removeAttribute(\"src\");m[n].load();}catch(e){}}}catch(e){}}"
+ + "W.__sceneCleanup=clean;W.addEventListener(\"pagehide\",clean);W.addEventListener(\"unload\",clean);})();<\/script>";
 function tpl(file){ if (!TPL[file]) { TPL[file] = fetchRetry(file).then(function(r){ if (!r.ok) throw new Error(file); return r.text(); }); TPL[file].catch(function(){ delete TPL[file]; }); } return TPL[file]; }
-function pageFor(seg, pre){ return Promise.all([tpl(seg.file), cfgFor(seg)]).then(function(a){ if (pre) a[1]._pre = 1; var json = JSON.stringify(a[1]).replace(/</g, "\\u003c"); return a[0].replace("<!--CFG-->", function(){ return "<script>window.CFG=" + json + "<\/script>"; }); }); }
+function pageFor(seg, pre){ return Promise.all([tpl(seg.file), cfgFor(seg)]).then(function(a){ if (pre) a[1]._pre = 1; var json = JSON.stringify(a[1]).replace(/</g, "\\u003c"); return a[0].replace("<!--CFG-->", function(){ return CLEAN + "<script>window.CFG=" + json + "<\/script>"; }); }); }
 
 /* ============ 拍立得手账：走完一关收下一张拍立得，十张拍满就是今天的一整本 ============ */
 var STAMPS = [
@@ -1005,6 +1049,9 @@ function sfx(kind){
     else if (kind === "wax") { tone("sine", 170, 85, 0, .14, .5); nz("lowpass", 900, 0, 1, 0, .05, .22); }
     else if (kind === "sw") nz("highpass", 1800, 0, .8, 0, .03, .3);
     else if (kind === "chime") { tone("sine", 783.99, 783.99, 0, .7, .26); tone("sine", 1046.5, 1046.5, .08, .7, .2); }
+    else if (kind === "popper") { tone("sine", 260, 70, 0, .13, .55); nz("bandpass", 1500, 500, .7, 0, .2, .4); nz("highpass", 4200, 0, .7, .02, .32, .16); }
+    else if (kind === "pop") { tone("sine", 380, 120, 0, .09, .4); nz("bandpass", 2000, 900, .8, 0, .1, .26); }
+    else if (kind === "click") { nz("bandpass", 2800, 0, 1.4, 0, .028, .42); tone("square", 1200, 620, 0, .03, .12); }
     else nz("bandpass", 1200, 0, 1, 0, .1, .2);
   } catch (e) {}
 }
@@ -1098,14 +1145,14 @@ function Player(root){
     if (e.data.wsp) { me.wsp.textContent = e.data.wsp; me.wsp.className = "wsp on" + (me.list[me.i].wp ? " " + me.list[me.i].wp : ""); clearTimeout(me.wt); me.wt = setTimeout(function(){ me.wsp.classList.remove("on"); }, 5000); } });
 }
 Player.prototype.quiet = function(){ this.gate.classList.remove("on"); this.wsp.classList.remove("on"); this.ttl.classList.remove("on"); this.endc.classList.remove("on"); this.ghint.classList.remove("on"); this.gcatch.classList.remove("on"); clearTimeout(this.t1); clearTimeout(this.t2); clearTimeout(this.autoT); clearTimeout(this.finT); this.finT = 0; this.finAfterBook = null; this.bookWait = false; if (this.fin) this.dismissFinale(); if (!this.fxOn) this.busy = false; };
-Player.prototype.stop = function(){ this.run++; this.quiet(); this.pendOrigin = null; bgm.volume = .2; if (this.pre) { this.pre.f.remove(); this.pre = null; } if (this.live) { this.live.remove(); this.live = null; } this.fxStop(); clearTimeout(this.slamT); this.slamTok = (this.slamTok || 0) + 1; this.slam.classList.remove("on"); };
+Player.prototype.stop = function(){ this.run++; this.quiet(); this.pendOrigin = null; bgm.volume = .2; if (this.pre) { killFrame(this.pre.f); this.pre = null; } if (this.live) { killFrame(this.live); this.live = null; } this.fxStop(); clearTimeout(this.slamT); this.slamTok = (this.slamTok || 0) + 1; this.slam.classList.remove("on"); };
 Player.prototype.play = function(list, i){ this.list = list; if (this.fxOn) this.fxStop(); this.go(i || 0); };
 Player.prototype.mk = function(seg){ var f = document.createElement("iframe"); f.title = seg.name; f.style.opacity = "0"; f.setAttribute("allow", "autoplay; fullscreen"); f.addEventListener("load", function(){ bgmHook(f.contentWindow); }); return f; };
 Player.prototype.show = function(f, seg, run){
   this.frame.setAttribute("data-seg", (seg && seg.id) || "");
   var me = this, old = this.live; this.live = f; f.style.pointerEvents = ""; f.style.zIndex = ""; f.style.opacity = "1"; bgm.volume = .2;
   this.tries = 0; try { f.contentWindow.postMessage({show:1, rot: this.root.id === "fullbox" && window.innerHeight > window.innerWidth ? 1 : 0, p2: !!(seg && seg.id === "snow" && seg.p2), solo: this.list.length === 1}, "*"); } catch (e) {} window.__first();
-  if (old && old !== f) { if (this.fxOn) { this.fxOld = old; setTimeout(function(){ if (old.parentNode) old.remove(); if (me.fxOld === old) me.fxOld = null; }, 2600); } else setTimeout(function(){ old.remove(); }, 380); }
+  if (old && old !== f) { if (this.fxOn) { this.fxOld = old; setTimeout(function(){ killFrame(old); if (me.fxOld === old) me.fxOld = null; }, 5200); } else setTimeout(function(){ killFrame(old); }, 380); }
   if (seg.h) { me.ttl.textContent = seg.h; me.t1 = setTimeout(function(){ me.ttl.classList.add("on"); me.t2 = setTimeout(function(){ me.ttl.classList.remove("on"); }, 4200); }, 250); }
   if (this.fxOn && this.fxReveal) { var rv = this.fxReveal; this.fxReveal = null; rv(f); }
   this.syncChip();
@@ -1206,24 +1253,21 @@ Player.prototype.showGate = function(seg){
 /* ============ 换关转场：每次换关 = 一段和下一关有关的小动画（道具/介质过场 → 换画面 → 下一关顺着同一动作入场）
    只动 transform / opacity；计时都记在 fxT，动画记在 fxA，半路 stop 会全部清掉；REDUCE 时只做淡入淡出 ============ */
 var FX_E1 = "cubic-bezier(.55,.06,.22,1)", FX_E2 = "cubic-bezier(.2,.74,.24,1)";
-var FX_BOW = '<svg viewBox="0 0 110 80"><g stroke="#a8342d" stroke-width="3" stroke-linejoin="round"><path d="M55 36C38 10 8 8 8 30c0 20 30 22 47 10z" fill="#d9534a"/><path d="M55 36c17-26 47-28 47-6 0 20-30 22-47 10z" fill="#d9534a"/><path d="M52 44L30 74l9-1 7 6 8-32z" fill="#e8756a"/><path d="M58 44l22 30-9-1-7 6-8-32z" fill="#e8756a"/><ellipse cx="55" cy="39" rx="11" ry="9" fill="#f3d9a6" stroke="#a8342d" stroke-width="3"/></g></svg>';
-var FX_HEART = '<svg viewBox="0 0 24 24"><path d="M12 20s-7-4.4-7-9.6A4.1 4.1 0 0 1 12 7.7a4.1 4.1 0 0 1 7 2.7C19 15.6 12 20 12 20z" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/></svg>';
 var FX_CRY = '<svg viewBox="-50 -50 100 100" fill="none" stroke="currentColor" stroke-width="5.5" stroke-linecap="round"><path d="M0-42V42M-36.4-21L36.4 21M-36.4 21L36.4-21"/><path d="M-10-34L0-25l10-9M-10 34l10-9 10 9M-40-8l9-7-2-11M40 8l-9 7 2 11M40-8l-9-7 2-11M-40 8l9 7-2 11"/></svg>';
-var FX_FZC = '<i class="f-fzc" style="left:10%;top:14%;width:6.5cqw">' + FX_CRY + '</i><i class="f-fzc" style="left:62%;top:52%;width:9cqw;opacity:.75">' + FX_CRY + '</i><i class="f-fzc" style="left:18%;top:72%;width:5cqw;opacity:.8">' + FX_CRY + '</i>';
-var FX_STRIP = '<div class="f-strip"><i class="f-fr"></i><i class="f-fr"></i><i class="f-fr"></i><i class="f-fr"></i><i class="f-fr"></i></div>';
+var FX_CROSS = '<svg viewBox="0 0 200 200" fill="none" stroke="#2a2219" stroke-width="2.2"><circle cx="100" cy="100" r="96"/><circle cx="100" cy="100" r="80" opacity=".45"/><path d="M100 0v200M0 100h200"/></svg>';
+var FX_STREAM = '<svg viewBox="0 0 100 36" fill="none" stroke="currentColor" stroke-width="6" stroke-linecap="round"><path d="M5 26C22 4 40 40 58 18S86 6 95 24"/></svg>';
+var FX_NIB = '<svg viewBox="0 0 40 62"><defs><linearGradient id="fxnp" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#f6d98a"/><stop offset=".55" stop-color="#d9a94e"/><stop offset="1" stop-color="#a8783a"/></linearGradient></defs><path d="M20 2L36 24 25 58 20 61 15 58 4 24Z" fill="url(#fxnp)" stroke="#7a5524" stroke-width="1.6" stroke-linejoin="round"/><path d="M20 16V52" stroke="#7a5524" stroke-width="1.4"/><circle cx="20" cy="20" r="2.6" fill="#5a3c18"/><path d="M9 27H31" stroke="#7a5524" stroke-width="1.2" opacity=".7"/></svg>';
 function fxKind(from, to){
   if (!to) return "page";
-  if (to.id === "snow") return from && from.id === "film" ? "rewind" : "breath";
-  return ({pola:"shutter", film:"filmroll", tv:"crt", wish:"frost", coupon:"reel", cake:"torn", gift:"ribbon", letter:"wax", lights:"bulbs"})[to.id] || "page";
+  if (to.id === "snow") return from && from.id === "film" ? "snowball" : "globe";
+  return ({ pola:"photo", film:"leader", tv:"vhs", wish:"defrost", coupon:"slots", cake:"scissor", gift:"popper", letter:"pen", lights:"pull" })[to.id] || "page";
 }
-function tornClip(top){
-  var pts = [], n = 24, i, x, y, s = top ? 7 : 13;
-  var rnd = function(){ s = (s * 9301 + 49297) % 233280; return s / 233280; };
-  if (top) { pts.push("0% 0%", "100% 0%"); for (i = n; i >= 0; i--) { x = i / n * 100; y = 100 - (i % 2 ? 3.6 + rnd() * 4.2 : .4 + rnd() * 1.8); pts.push(x.toFixed(2) + "% " + y.toFixed(2) + "%"); } }
-  else { pts.push("0% 100%", "100% 100%"); for (i = n; i >= 0; i--) { x = i / n * 100; y = (i % 2 ? 3.6 + rnd() * 4.2 : .4 + rnd() * 1.8); pts.push(x.toFixed(2) + "% " + y.toFixed(2) + "%"); } }
-  return "polygon(" + pts.join(",") + ")";
+function fxRnd(seed){ var s = seed; return function(){ s = (s * 9301 + 49297) % 233280; return s / 233280; }; }
+function fxIris(cls){
+  return '<div class="f-iris' + (cls ? " " + cls : "") + '"><i class="f-im t"></i><i class="f-im b"></i><i class="f-im l"></i><i class="f-im r"></i><i class="f-hole"></i></div>';
 }
 function fxAdd(ctx, html){ ctx.box.insertAdjacentHTML("beforeend", html); return ctx.box.lastElementChild; }
+function killFrame(f){ try { if (f && f.contentWindow && f.contentWindow.__sceneCleanup) f.contentWindow.__sceneCleanup(); } catch (e) {} try { if (f && f.parentNode) f.remove(); } catch (e) {} }
 function fxCtx(me, kind, idx, tok){
   var ctx = { me: me, kind: kind, idx: idx, tok: tok, W: Math.max(1, me.frame.clientWidth), H: Math.max(1, me.frame.clientHeight), box: me.fx, old: me.live, newF: null };
   ctx.live = function(){ return me.fxOn && me.fxTok === tok; };
@@ -1255,7 +1299,7 @@ Player.prototype.fxDone = function(tok){
   if (tok !== this.fxTok || !this.fxOn) return;
   var i; for (i = 0; i < this.fxT.length; i++) clearTimeout(this.fxT[i]); this.fxT = [];
   for (i = 0; i < this.fxA.length; i++) { try { this.fxA[i].cancel(); } catch (e) {} } this.fxA = [];
-  if (this.fxOld) { if (this.fxOld.parentNode) this.fxOld.remove(); this.fxOld = null; }
+  if (this.fxOld) { killFrame(this.fxOld); this.fxOld = null; }
   this.fx.innerHTML = ""; this.fx.classList.remove("on"); this.frame.classList.remove("fxrun"); this.frame.style.background = "";
   this.fxOn = false; this.fxReveal = null; this.busy = false;
 };
@@ -1263,191 +1307,484 @@ Player.prototype.fxStop = function(){
   this.fxTok++;
   var i; for (i = 0; i < this.fxT.length; i++) clearTimeout(this.fxT[i]); this.fxT = [];
   for (i = 0; i < this.fxA.length; i++) { try { this.fxA[i].cancel(); } catch (e) {} } this.fxA = [];
-  if (this.fxOld) { if (this.fxOld.parentNode) this.fxOld.remove(); this.fxOld = null; }
+  if (this.fxOld) { killFrame(this.fxOld); this.fxOld = null; }
   if (this.fx) { this.fx.innerHTML = ""; this.fx.classList.remove("on"); }
   if (this.frame) { this.frame.classList.remove("fxrun"); this.frame.style.background = ""; }
   if (this.live) { this.live.style.transform = ""; this.live.style.borderRadius = ""; this.live.style.boxShadow = ""; this.live.style.opacity = ""; }
   this.fxOn = false; this.fxReveal = null; this.busy = false;
 };
 var FXP = {};
-/* 兜底：轻推淡出 → 轻拉入 */
-FXP.page = { dur: 700, pre: function(ctx){ ctx.go(0); }, post: function(ctx, f){
-  ctx.anim(f, [{ transform:"translateY(2%) scale(1.025)", opacity:0, offset:0 }, { opacity:1, offset:.3 }, { transform:"translateY(0) scale(1)", opacity:1, offset:1 }], { duration:620, easing:FX_E2, fill:"both" });
-  if (ctx.old) ctx.anim(ctx.old, [{ transform:"none", opacity:1, offset:0 }, { transform:"translateY(-2%) scale(.985)", opacity:0, offset:1 }], { duration:520, easing:FX_E1, fill:"forwards" });
+/* 通用（兜底）：旧画面缩一下淡出，新画面带一点角度放大落定 */
+FXP.page = { dur: 1150, pre: function(ctx){
+  if (ctx.old) ctx.anim(ctx.old, [{ transform:"none", opacity:1, offset:0 }, { transform:"scale(.955) rotate(-.5deg)", opacity:0, offset:1 }], { duration:560, easing:FX_E1, fill:"both" });
+  ctx.go(180);
+}, post: function(ctx, f){
+  ctx.anim(f, [{ transform:"scale(1.045) rotate(.4deg)", opacity:0, offset:0 }, { opacity:1, offset:.28 }, { transform:"scale(1) rotate(0deg)", opacity:1, offset:1 }], { duration:780, easing:FX_E2, fill:"both" });
 } };
-/* 进拍立得：取景框一闪 → 下一关像一张白边拍立得从中间转正、放大“印”出来 */
-FXP.shutter = { dur: 800, pre: function(ctx){
-  var sheet = fxAdd(ctx, '<div class="f-shutter-sheet" style="opacity:0"></div>');
+/* 进拍立得：取景框四角飞拢 + 焦点框对焦 + REC 红点 → 闪光灯一闪 → 白边相纸从上方落下、晃两下，慢慢显影，再涨满全屏 */
+FXP.photo = { dur: 1950, pre: function(ctx){
+  var W = ctx.W, H = ctx.H, dx = W * .11, dy = H * .12;
+  ctx.me.frame.style.background = "#e7d7bd";
+  ctx.sfx("shutter", 470);
+  var vg = fxAdd(ctx, '<div class="f-vg" style="opacity:0"></div>');
   var vf = fxAdd(ctx, '<div class="f-vf" style="opacity:0"><i></i><i></i><i></i><i></i></div>');
+  var rc = fxAdd(ctx, '<div class="f-recdot" style="opacity:0"><b></b>REC 12·19</div>');
+  var fo = fxAdd(ctx, '<div class="f-focus" style="opacity:0"></div>');
   var flash = fxAdd(ctx, '<div class="f-flash" style="opacity:0"></div>');
-  ctx.sfx("shutter");
-  ctx.anim(vf, [{ opacity:0, transform:"scale(1.12)", offset:0 }, { opacity:1, transform:"scale(1)", offset:.35 }, { opacity:1, transform:"scale(.985)", offset:.75 }, { opacity:0, transform:"scale(.97)", offset:1 }], { duration:300, easing:"ease-out", fill:"forwards" });
-  if (ctx.old) ctx.anim(ctx.old, [{ transform:"scale(1)", opacity:1, offset:0 }, { transform:"scale(1.028)", opacity:1, offset:.75 }, { transform:"scale(1.045)", opacity:0, offset:1 }], { duration:340, easing:"ease-in", fill:"forwards" });
-  ctx.anim(flash, [{ opacity:0, offset:0 }, { opacity:1, offset:.42 }, { opacity:1, offset:.7 }, { opacity:0, offset:1 }], { duration:520, delay:50, easing:"ease-out", fill:"both" });
-  ctx.anim(sheet, [{ opacity:0, offset:0 }, { opacity:1, offset:1 }], { duration:180, delay:140, easing:"ease-out", fill:"forwards" });
-  ctx.go(250);
+  ctx.anim(vg, [{ opacity:0, offset:0 }, { opacity:1, offset:.3 }, { opacity:1, offset:1 }], { duration:900, easing:"ease-out", fill:"both" });
+  [].forEach.call(vf.children, function(el, k){
+    var sx = (k === 0 || k === 2) ? -dx : dx, sy = k < 2 ? -dy : dy;
+    ctx.anim(el, [{ transform:"translate(" + sx.toFixed(1) + "px," + sy.toFixed(1) + "px)", offset:0 }, { transform:"translate(0px,0px)", offset:1 }], { duration:360, delay:k * 35, easing:"cubic-bezier(.2,.8,.25,1)", fill:"both" });
+  });
+  ctx.anim(vf, [{ opacity:0, offset:0 }, { opacity:1, offset:.12 }, { opacity:1, offset:.66 }, { opacity:0, offset:.84 }], { duration:980, easing:"linear", fill:"both" });
+  ctx.anim(rc, [{ opacity:0, offset:0 }, { opacity:1, offset:.1 }, { opacity:1, offset:.5 }, { opacity:0, offset:.6 }], { duration:900, easing:"linear", fill:"both" });
+  ctx.anim(fo, [{ transform:"scale(1.7)", opacity:0, offset:0 }, { transform:"scale(1)", opacity:1, offset:.4 }, { transform:"scale(1)", opacity:1, offset:.78 }, { transform:"scale(.86)", opacity:0, offset:1 }], { duration:460, delay:180, easing:"cubic-bezier(.2,.8,.3,1)", fill:"both" });
+  ctx.anim(flash, [{ opacity:0, offset:0 }, { opacity:1, offset:.22 }, { opacity:.94, offset:.55 }, { opacity:0, offset:1 }], { duration:430, delay:420, easing:"linear", fill:"both" });
+  if (ctx.old) ctx.anim(ctx.old, [{ transform:"scale(1.01)", opacity:1, offset:0 }, { transform:"scale(1.05)", opacity:1, offset:.55 }, { transform:"scale(1.08)", opacity:0, offset:1 }], { duration:560, delay:260, easing:"ease-in", fill:"both" });
+  ctx.go(500);
 }, post: function(ctx, f){
-  var sheet = ctx.box.querySelector(".f-shutter-sheet"), flash = ctx.box.querySelector(".f-flash");
-  if (flash) flash.style.display = "none";
-  if (sheet) ctx.anim(sheet, [{ opacity:1, offset:0 }, { opacity:0, offset:1 }], { duration:420, easing:"ease-out", fill:"forwards" });
-  var matte = fxAdd(ctx, '<div class="f-matte"></div>'), e = "cubic-bezier(.3,.15,.25,1)";
-  ctx.anim(f, [{ transform:"rotate(-3.4deg) scale(.66)", opacity:0, offset:0 }, { opacity:1, offset:.12 }, { transform:"rotate(1.1deg) scale(.9)", opacity:1, offset:.36 }, { transform:"rotate(.4deg) scale(1.022)", opacity:1, offset:.72 }, { transform:"rotate(0deg) scale(1)", opacity:1, offset:1 }], { duration:760, easing:e, fill:"both" });
-  ctx.anim(matte, [{ transform:"rotate(-3.4deg) scale(.66)", opacity:0, offset:0 }, { opacity:1, offset:.16 }, { transform:"rotate(1.1deg) scale(.9)", opacity:1, offset:.36 }, { transform:"rotate(.4deg) scale(1.022)", opacity:1, offset:.72 }, { transform:"rotate(0deg) scale(1.06)", opacity:0, offset:1 }], { duration:760, easing:e, fill:"both" });
+  var box = ctx.box;
+  [".f-vg", ".f-vf", ".f-recdot", ".f-focus"].forEach(function(q){ var e = box.querySelector(q); if (e) e.style.display = "none"; });
+  ctx.sfx("paper", 300); ctx.sfx("ting", 1560);
+  var matte = fxAdd(ctx, '<div class="f-matte"><i class="f-dev"></i></div>');
+  var dev = matte.querySelector(".f-dev");
+  var base = "translateY(0%) rotate(-2.6deg) scale(.46)";
+  var F = [
+    { transform:"translateY(-76%) rotate(-12deg) scale(.44)", opacity:1, offset:0, easing:"cubic-bezier(.35,.05,.55,.6)" },
+    { transform:"translateY(2.2%) rotate(3deg) scale(.46)", opacity:1, offset:.2, easing:"cubic-bezier(.3,.7,.35,1)" },
+    { transform:"translateY(-.9%) rotate(-.6deg) scale(.46)", opacity:1, offset:.3, easing:"ease-in-out" },
+    { transform:base, opacity:1, offset:.37 },
+    { transform:base, opacity:1, offset:.6, easing:"cubic-bezier(.5,.05,.2,1)" },
+    { transform:"translateY(0%) rotate(0deg) scale(1)", opacity:1, offset:.95 },
+    { transform:"translateY(0%) rotate(0deg) scale(1)", opacity:1, offset:1 }
+  ];
+  var M = F.slice(0, 5).concat([
+    { transform:"translateY(0%) rotate(0deg) scale(1.035)", opacity:0, offset:.95 },
+    { transform:"translateY(0%) rotate(0deg) scale(1.035)", opacity:0, offset:1 }
+  ]);
+  ctx.anim(f, F, { duration:1880, easing:"linear", fill:"both" });
+  ctx.anim(matte, M, { duration:1880, easing:"linear", fill:"both" });
+  ctx.anim(dev, [{ opacity:1, offset:0 }, { opacity:1, offset:.17 }, { opacity:0, offset:.54 }, { opacity:0, offset:1 }], { duration:1880, easing:"ease-in-out", fill:"both" });
 } };
-/* 进雪地：呼出一口冷气，白雾自下而上掠过、大雪花斜着被风吹过；雪地从下方落进画面 */
-FXP.breath = { dur: 820, pre: function(ctx){
+/* 进雪地：整幅画面缩成一颗雪花球（夜色从四周合拢），玻璃球晃两下、摇出雪花 → 球“啪”地化开，新雪原铺满全屏 */
+FXP.globe = { dur: 1400, pre: function(ctx){
+  var W = ctx.W;
+  ctx.me.frame.style.background = "#0e1830";
+  ctx.sfx("breath", 60);
+  var iris = fxAdd(ctx, fxIris());
+  var S = [{ transform:"scale(1)", offset:0, easing:"cubic-bezier(.4,.1,.3,1)" },
+           { transform:"scale(2)", offset:.19, easing:"cubic-bezier(.5,.02,.35,1)" },
+           { transform:"scale(.5) rotate(0deg)", offset:.55 },
+           { transform:"scale(.5) rotate(7deg)", offset:.64, easing:"ease-in-out" },
+           { transform:"scale(.5) rotate(-6deg)", offset:.73, easing:"ease-in-out" },
+           { transform:"scale(.5) rotate(4deg)", offset:.81, easing:"ease-in-out" },
+           { transform:"scale(.5) rotate(-2deg)", offset:.88, easing:"ease-in-out" },
+           { transform:"scale(.5) rotate(0deg)", offset:.95 },
+           { transform:"scale(.5) rotate(0deg)", offset:1 }];
+  var I = [{ transform:"scale(4.2)", offset:0, easing:"cubic-bezier(.4,.1,.3,1)" },
+           { transform:"scale(2) rotate(0deg)", offset:.19, easing:"cubic-bezier(.5,.02,.35,1)" },
+           { transform:"scale(1) rotate(0deg)", offset:.55 },
+           { transform:"scale(1) rotate(7deg)", offset:.64, easing:"ease-in-out" },
+           { transform:"scale(1) rotate(-6deg)", offset:.73, easing:"ease-in-out" },
+           { transform:"scale(1) rotate(4deg)", offset:.81, easing:"ease-in-out" },
+           { transform:"scale(1) rotate(-2deg)", offset:.88, easing:"ease-in-out" },
+           { transform:"scale(1) rotate(0deg)", offset:.95 },
+           { transform:"scale(1) rotate(0deg)", offset:1 }];
+  if (ctx.old) ctx.anim(ctx.old, S, { duration:1150, easing:"linear", fill:"both" });
+  ctx.anim(iris, I, { duration:1150, easing:"linear", fill:"both" });
+  var stand = fxAdd(ctx, '<i class="f-stand" style="opacity:0"></i>');
+  stand.style.transformOrigin = "50% " + (-13.2 * W / 100).toFixed(1) + "px";
+  var clip = fxAdd(ctx, '<div class="f-globeclip" style="opacity:0"></div>');
+  var glass = fxAdd(ctx, '<i class="f-glass" style="opacity:0"></i>');
+  var rnd = fxRnd(7), k, j;
+  for (k = 0; k < 6; k++){
+    var orb = document.createElement("i"); orb.className = "f-orbit";
+    for (j = 0; j < 2; j++){
+      var sz = 1 + rnd() * 1.5, ang = rnd() * 6.283, rr = 22 + rnd() * 42;
+      var b = document.createElement("b");
+      b.style.cssText = "width:" + sz.toFixed(2) + "cqw;height:" + sz.toFixed(2) + "cqw;left:" + (50 + Math.cos(ang) * rr).toFixed(2) + "cqw;top:" + (50 + Math.sin(ang) * rr).toFixed(2) + "cqw;margin:-" + (sz / 2).toFixed(2) + "cqw 0 0 -" + (sz / 2).toFixed(2) + "cqw";
+      orb.appendChild(b);
+    }
+    clip.appendChild(orb);
+    var dir = k % 2 ? 1 : -1;
+    ctx.anim(orb, [{ transform:"rotate(0deg)" }, { transform:"rotate(" + (dir * (180 + rnd() * 220)).toFixed(0) + "deg)" }], { duration:900, delay:340, easing:"ease-in-out", fill:"both" });
+  }
+  var WOB = [{ opacity:0, transform:"rotate(0deg)", offset:0 }, { opacity:0, transform:"rotate(0deg)", offset:.46 }, { opacity:1, transform:"rotate(0deg)", offset:.57 },
+    { opacity:1, transform:"rotate(7deg)", offset:.64, easing:"ease-in-out" },
+    { opacity:1, transform:"rotate(-6deg)", offset:.73, easing:"ease-in-out" },
+    { opacity:1, transform:"rotate(4deg)", offset:.81, easing:"ease-in-out" },
+    { opacity:1, transform:"rotate(-2deg)", offset:.88, easing:"ease-in-out" },
+    { opacity:1, transform:"rotate(0deg)", offset:.95 },
+    { opacity:1, transform:"rotate(0deg)", offset:1 }];
+  ctx.anim(clip, WOB, { duration:1150, easing:"linear", fill:"both" });
+  ctx.anim(glass, WOB, { duration:1150, easing:"linear", fill:"both" });
+  ctx.anim(stand, WOB, { duration:1150, easing:"linear", fill:"both" });
+  ctx.go(900);
+}, post: function(ctx, f){
+  var box = ctx.box, W = ctx.W, H = ctx.H, k;
+  var iris = box.querySelector(".f-iris"), clip = box.querySelector(".f-globeclip"), glass = box.querySelector(".f-glass"), stand = box.querySelector(".f-stand");
+  ctx.sfx("whoosh", 0); ctx.sfx("ting", 240);
+  if (iris) ctx.anim(iris, [{ transform:"scale(1) rotate(0deg)", offset:0, easing:"cubic-bezier(.3,.5,.3,1)" }, { transform:"scale(2.1) rotate(7deg)", offset:.5, easing:"cubic-bezier(.25,.55,.3,1)" }, { transform:"scale(4.9) rotate(12deg)", offset:1 }], { duration:1120, fill:"both" });
+  [clip, glass].forEach(function(e){ if (e) ctx.anim(e, [{ transform:"scale(1) rotate(0deg)", opacity:1, offset:0, easing:"cubic-bezier(.3,.6,.3,1)" }, { transform:"scale(2.2) rotate(4deg)", opacity:1, offset:.32, easing:"ease-in" }, { transform:"scale(3.8) rotate(8deg)", opacity:0, offset:.62 }, { opacity:0, offset:1 }], { duration:760, fill:"both" }); });
+  if (stand) ctx.anim(stand, [{ opacity:1, offset:0 }, { opacity:1, offset:.1 }, { opacity:0, transform:"translateY(4cqw)", offset:.78 }, { opacity:0, offset:1 }], { duration:380, easing:"ease-in", fill:"both" });
+  var rnd = fxRnd(19);
+  for (k = 0; k < 16; k++){
+    var a = k / 16 * 6.283 + rnd() * .5, d = (.26 + rnd() * .3) * Math.max(W, H), sz = .7 + rnd() * 1.6;
+    var p = fxAdd(ctx, '<i class="f-bp" style="left:50%;top:50%;width:' + sz.toFixed(2) + 'cqw;height:' + sz.toFixed(2) + 'cqw;margin:-' + (sz / 2).toFixed(2) + 'cqw 0 0 -' + (sz / 2).toFixed(2) + 'cqw"></i>');
+    ctx.anim(p, [{ transform:"translate(0px,0px) scale(.4)", opacity:1, offset:0, easing:"cubic-bezier(.15,.6,.3,1)" }, { opacity:1, offset:.5 }, { transform:"translate(" + (Math.cos(a) * d).toFixed(0) + "px," + (Math.sin(a) * d * .8).toFixed(0) + "px) scale(1)", opacity:0, offset:1 }], { duration:560 + rnd() * 300, delay:rnd() * 50, fill:"both" });
+  }
+  ctx.anim(f, [{ transform:"scale(1.07)", opacity:1, offset:0 }, { transform:"scale(1)", opacity:1, offset:1 }], { duration:1120, easing:FX_E2, fill:"both" });
+} };
+/* 进胶片：老式倒数片头 3-2-1（转盘扫一圈换一个数）→ 整条片头向上卷走，胶片页从下面升上来、晃一下停稳 */
+FXP.leader = { dur: 1000, pre: function(ctx){
+  ctx.sfx("film", 20);
+  if (ctx.old) ctx.anim(ctx.old, [{ transform:"scale(1)", opacity:1, offset:0 }, { transform:"scale(1.05)", opacity:1, offset:1 }], { duration:1100, easing:"ease-out", fill:"both" });
+  var L = fxAdd(ctx, '<div class="f-leader"><div class="f-sweep" style="opacity:0"></div><div class="f-lcross">' + FX_CROSS + '</div><div class="f-num" style="opacity:0">3</div><div class="f-num" style="opacity:0">2</div><div class="f-num" style="opacity:0">1</div><div class="f-grain"></div></div>');
+  ctx.anim(L, [{ transform:"scale(1.12)", offset:0 }, { transform:"scale(1)", offset:1 }], { duration:260, easing:"cubic-bezier(.2,.8,.3,1)", fill:"both" });
+  var sweep = L.querySelector(".f-sweep");
+  ctx.anim(sweep, [
+    { transform:"rotate(0deg)", opacity:0, offset:0, easing:"linear" },
+    { transform:"rotate(12deg)", opacity:1, offset:.05, easing:"linear" },
+    { transform:"rotate(360deg)", opacity:1, offset:.333, easing:"linear" },
+    { transform:"rotate(362deg)", opacity:1, offset:.334, easing:"linear" },
+    { transform:"rotate(720deg)", opacity:1, offset:.667, easing:"linear" },
+    { transform:"rotate(722deg)", opacity:1, offset:.668, easing:"linear" },
+    { transform:"rotate(1080deg)", opacity:1, offset:1 }
+  ], { duration:830, delay:120, fill:"both" });
+  var nums = L.querySelectorAll(".f-num");
+  [0, 1, 2].forEach(function(k){
+    ctx.anim(nums[k], [{ transform:"scale(1.55)", opacity:0, offset:0 }, { transform:"scale(1)", opacity:1, offset:.26 }, { transform:"scale(.95)", opacity:1, offset:.78 }, { transform:"scale(.8)", opacity:0, offset:1 }], { duration:270, delay:120 + k * 270, easing:"cubic-bezier(.2,.8,.3,1)", fill:"both" });
+  });
+  ctx.go(820);
+}, post: function(ctx, f){
+  var L = ctx.box.querySelector(".f-leader");
+  ctx.sfx("clunk", 30);
+  if (L) ctx.anim(L, [{ transform:"translateY(0%)", offset:0, easing:"cubic-bezier(.5,.05,.6,.6)" }, { transform:"translateY(-104%)", offset:1 }], { duration:480, fill:"both" });
+  ctx.anim(f, [{ transform:"translateY(15%) scale(1.05)", opacity:0, offset:0 }, { opacity:1, offset:.16 }, { transform:"translateY(-1.1%) scale(1.012)", opacity:1, offset:.7 }, { transform:"translateY(.35%) scale(1)", opacity:1, offset:.86 }, { transform:"translateY(0%) scale(1)", opacity:1, offset:1 }], { duration:860, easing:"cubic-bezier(.22,.68,.24,1)", fill:"both" });
+  var fl = fxAdd(ctx, '<div class="f-flash" style="opacity:0"></div>');
+  ctx.anim(fl, [{ opacity:0, offset:0 }, { opacity:.34, offset:.06 }, { opacity:0, offset:.17 }, { opacity:.24, offset:.25 }, { opacity:0, offset:.4 }, { opacity:0, offset:1 }], { duration:560, easing:"linear", fill:"both" });
+  var g2 = fxAdd(ctx, '<div class="f-grain" style="opacity:0"></div>');
+  ctx.anim(g2, [{ opacity:0, offset:0 }, { opacity:.22, offset:.2 }, { opacity:.22, offset:.55 }, { opacity:0, offset:1 }], { duration:900, easing:"linear", fill:"both" });
+} };
+/* 收胶卷回雪地：一颗大雪球从左下滚进来、越滚越大糊住整个画面（哐）→ 雪雾炸开、碎雪四溅，雪原弹一下稳住 */
+FXP.snowball = { dur: 1500, pre: function(ctx){
   var W = ctx.W, H = ctx.H;
-  ctx.sfx("breath");
-  if (ctx.old) ctx.anim(ctx.old, [{ transform:"none", opacity:1, offset:0 }, { transform:"translateY(-1.2%) scale(1.02)", opacity:.85, offset:.6 }, { transform:"translateY(-4.5%) scale(1.04)", opacity:0, offset:1 }], { duration:620, easing:FX_E1, fill:"forwards" });
-  [[15, 1500, -60, -80, 120], [62, 1150, -90, 40, 200], [38, 1900, 40, -40, 90], [80, 1400, -140, -100, 250]].forEach(function(q, k){
-    var s = fxAdd(ctx, '<i class="f-flake" style="width:' + (q[1] / 11).toFixed(2) + 'cqw;height:' + (q[1] / 11).toFixed(2) + 'cqw;left:' + q[0] + '%;top:0">' + FX_CRY + '</i>');
-    ctx.anim(s, [{ transform:"translate(0px," + (H * 1.05).toFixed(1) + "px) rotate(0deg)", opacity:0, offset:0 }, { opacity:.92, offset:.22 }, { opacity:.92, offset:.72 }, { transform:"translate(" + (q[2] * W / 100).toFixed(1) + "px," + (-H * .4).toFixed(1) + "px) rotate(" + q[4] + "deg)", opacity:0, offset:1 }], { duration:q[3], delay:k * 70, easing:"cubic-bezier(.35,.2,.5,1)", fill:"both" });
+  ctx.sfx("whoosh", 20);
+  var ball = fxAdd(ctx, '<div class="f-ball"></div>');
+  ctx.anim(ball, [
+    { transform:"translate(" + (-.28 * W).toFixed(0) + "px," + (.9 * H).toFixed(0) + "px) scale(1) rotate(0deg)", offset:0, easing:"cubic-bezier(.45,.05,.7,.8)" },
+    { transform:"translate(" + (.26 * W).toFixed(0) + "px," + (.2 * H).toFixed(0) + "px) scale(3.2) rotate(240deg)", offset:.5, easing:"cubic-bezier(.45,.05,.75,.85)" },
+    { transform:"translate(" + (.2 * W).toFixed(0) + "px," + (-.02 * H).toFixed(0) + "px) scale(5.8) rotate(460deg)", offset:.74, easing:"cubic-bezier(.4,.05,.7,.9)" },
+    { transform:"translate(" + (.14 * W).toFixed(0) + "px," + (-.12 * H).toFixed(0) + "px) scale(8.2) rotate(600deg)", offset:.88, easing:"ease-in" },
+    { transform:"translate(" + (-.07 * W).toFixed(0) + "px," + (-.514 * H).toFixed(0) + "px) scale(11.8) rotate(720deg)", offset:1 }
+  ], { duration:980, easing:"linear", fill:"both" });
+  ctx.sfx("clunk", 700);
+  var splat = fxAdd(ctx, '<div class="f-splat" style="opacity:0"></div>');
+  ctx.at(800, function(){ ctx.anim(splat, [{ opacity:0 }, { opacity:1 }], { duration:110, easing:"linear", fill:"both" }); });
+  ctx.go(600);
+}, post: function(ctx, f){
+  var box = ctx.box, W = ctx.W, H = ctx.H, k;
+  var ball = box.querySelector(".f-ball"); if (ball) ball.style.display = "none";
+  var splat = box.querySelector(".f-splat");
+  ctx.sfx("pop", 20);
+  if (splat) ctx.anim(splat, [{ opacity:1, transform:"scale(1)", offset:0 }, { opacity:.85, offset:.35 }, { opacity:0, transform:"scale(1.1)", offset:1 }], { duration:560, easing:"cubic-bezier(.3,.4,.4,1)", fill:"both" });
+  ctx.anim(f, [{ transform:"scale(1.08) translateY(-1.4%)", offset:0 }, { transform:"scale(1.035) translateY(.9%)", offset:.42, easing:"ease-in-out" }, { transform:"scale(1.008) translateY(-.3%)", offset:.76, easing:"ease-in-out" }, { transform:"scale(1) translateY(0%)", offset:1 }], { duration:820, easing:"cubic-bezier(.2,.7,.3,1)", fill:"both" });
+  var ring = fxAdd(ctx, '<i class="f-ring" style="opacity:0"></i>');
+  ctx.anim(ring, [{ transform:"scale(.2)", opacity:.9, offset:0 }, { transform:"scale(3.8)", opacity:0, offset:1 }], { duration:640, easing:"cubic-bezier(.2,.6,.3,1)", fill:"both" });
+  var rnd = fxRnd(29);
+  for (k = 0; k < 16; k++){
+    var a = k / 16 * 6.283 + rnd() * .5, d = (.22 + rnd() * .3) * W, sz = .7 + rnd() * 1.6;
+    var ch = fxAdd(ctx, '<i class="f-chunk" style="left:50%;top:50%;width:' + sz.toFixed(2) + 'cqw;height:' + sz.toFixed(2) + 'cqw;margin:-' + (sz / 2).toFixed(2) + 'cqw 0 0 -' + (sz / 2).toFixed(2) + 'cqw"></i>');
+    ctx.anim(ch, [{ transform:"translate(0px,0px) scale(.5)", opacity:0, offset:0 }, { opacity:1, offset:.1 }, { transform:"translate(" + (Math.cos(a) * d).toFixed(0) + "px," + (Math.sin(a) * d * .72).toFixed(0) + "px) scale(1)", opacity:1, offset:.7 }, { transform:"translate(" + (Math.cos(a) * d * 1.16).toFixed(0) + "px," + (Math.sin(a) * d * .85 + .08 * H).toFixed(0) + "px) scale(.8)", opacity:0, offset:1 }], { duration:620 + rnd() * 280, delay:rnd() * 60, easing:"cubic-bezier(.15,.55,.3,1)", fill:"both" });
+  }
+} };
+/* 进录像带：画面开始横向抖动、雪花噪声一阵阵盖上来，一道跟踪带从上滚过 → 画面被切成六条横带左右抽走，新画面带着撕带和 PLAY 字样落定 */
+FXP.vhs = { dur: 1050, pre: function(ctx){
+  var W = ctx.W, H = ctx.H;
+  ctx.sfx("sw", 40);
+  if (ctx.old) ctx.anim(ctx.old, [
+    { transform:"translateX(0) scale(1)", opacity:1, offset:0 },
+    { transform:"translateX(-1.6%) scale(1.02)", opacity:.9, offset:.14 },
+    { transform:"translateX(1.4%) scale(1.03)", opacity:1, offset:.27 },
+    { transform:"translateX(-1.1%) scale(1.04) skewX(-1deg)", opacity:.8, offset:.4 },
+    { transform:"translateX(1.2%) scale(1.05) skewX(1deg)", opacity:1, offset:.53 },
+    { transform:"translateX(-.8%) scale(1.06)", opacity:.85, offset:.66 },
+    { transform:"translateX(0%) scale(1.07)", opacity:1, offset:.8 },
+    { transform:"translateX(0%) scale(1.07)", opacity:1, offset:1 }
+  ], { duration:960, easing:"linear", fill:"both" });
+  var st = fxAdd(ctx, '<div class="f-static" style="opacity:0"></div>');
+  ctx.anim(st, [{ opacity:0, offset:0 }, { opacity:0, offset:.14 }, { opacity:1, offset:.15 }, { opacity:.3, offset:.25 }, { opacity:.92, offset:.26 }, { opacity:.25, offset:.38 }, { opacity:1, offset:.39 }, { opacity:1, offset:1 }], { duration:800, delay:90, easing:"linear", fill:"both" });
+  var bar = fxAdd(ctx, '<div class="f-snowbar" style="opacity:0"></div>');
+  ctx.anim(bar, [{ transform:"translateY(" + (-.3 * H).toFixed(0) + "px) scaleY(.5)", opacity:0, offset:0, easing:"cubic-bezier(.4,.1,.5,1)" }, { opacity:.85, offset:.22 }, { opacity:.7, offset:.72 }, { transform:"translateY(" + (1.1 * H).toFixed(0) + "px) scaleY(1.1)", opacity:0, offset:1 }], { duration:980, delay:60, fill:"both" });
+  ctx.sfx("crt", 600);
+  ctx.go(780);
+}, post: function(ctx, f){
+  var box = ctx.box, W = ctx.W, H = ctx.H, k;
+  var st = box.querySelector(".f-static"), bar = box.querySelector(".f-snowbar");
+  if (st) st.style.display = "none";
+  if (bar) bar.style.display = "none";
+  ctx.sfx("clunk", 40);
+  for (k = 0; k < 6; k++){
+    var b = fxAdd(ctx, '<div class="f-sb" style="top:' + (k * 100 / 6).toFixed(3) + '%;height:' + (100 / 6 + .2).toFixed(3) + '%;--py:' + (-k * 56.25 / 6).toFixed(2) + 'cqw;--px:' + (k * 2.3).toFixed(1) + 'cqw"></div>');
+    var dir = k % 2 ? 1 : -1;
+    ctx.anim(b, [{ transform:"translateX(0%)", offset:0, easing:"cubic-bezier(.5,0,.6,1)" }, { transform:"translateX(" + (dir * 104) + "%)", offset:1 }], { duration:460, delay:40 + k * 38, fill:"both" });
+  }
+  ctx.anim(f, [{ transform:"translateY(-2.5%) scale(1.045)", opacity:0, offset:0 }, { opacity:1, offset:.18 }, { transform:"translateY(1.4%) scale(1.02)", opacity:1, offset:.45, easing:"ease-in-out" }, { transform:"translateY(-.5%) scale(1.006)", opacity:1, offset:.72, easing:"ease-in-out" }, { transform:"translateY(0%) scale(1)", opacity:1, offset:1 }], { duration:800, easing:"cubic-bezier(.22,.68,.24,1)", fill:"both" });
+  var vt = fxAdd(ctx, '<div class="f-vtear" style="opacity:0"></div>');
+  ctx.anim(vt, [{ transform:"translateY(" + (-.12 * H).toFixed(0) + "px)", opacity:0, offset:0 }, { opacity:.85, offset:.12 }, { opacity:.7, offset:.7 }, { transform:"translateY(" + (1.06 * H).toFixed(0) + "px)", opacity:0, offset:1 }], { duration:560, delay:120, easing:"linear", fill:"both" });
+  var osd = fxAdd(ctx, '<div class="f-osd" style="opacity:0">▶ PLAY<b>SP · 0:00:00</b></div>');
+  ctx.anim(osd, [{ opacity:0, offset:0 }, { opacity:1, offset:.1 }, { opacity:.35, offset:.26 }, { opacity:1, offset:.4 }, { opacity:1, offset:.84 }, { opacity:0, offset:1 }], { duration:1180, delay:70, easing:"linear", fill:"both" });
+} };
+/* 进霜窗：玻璃结霜（白霜铺满 + 六角冰晶从里面长出来）→ 一只“手”在霜上画圈擦出圆洞，越擦越大，最后一下抹开全屏 */
+FXP.defrost = { dur: 1450, pre: function(ctx){
+  var W = ctx.W, H = ctx.H, k;
+  ctx.sfx("frost", 20);
+  if (ctx.old) ctx.anim(ctx.old, [{ transform:"scale(1)", opacity:1, offset:0 }, { transform:"scale(1.045)", opacity:1, offset:1 }], { duration:1040, easing:"ease-out", fill:"both" });
+  var fr = fxAdd(ctx, '<div class="f-frost" style="opacity:0"></div>');
+  ctx.anim(fr, [{ opacity:0, offset:0 }, { opacity:1, offset:.46 }, { opacity:1, offset:1 }], { duration:1000, easing:"ease-in-out", fill:"both" });
+  var rnd = fxRnd(41);
+  for (k = 0; k < 7; k++){
+    var sz = 7 + rnd() * 12, x = 6 + rnd() * 82, y = 8 + rnd() * 74;
+    var c = fxAdd(ctx, '<i class="f-fc" style="left:' + x.toFixed(1) + '%;top:' + y.toFixed(1) + '%;width:' + sz.toFixed(1) + 'cqw;height:' + sz.toFixed(1) + 'cqw;opacity:0;color:rgba(255,255,255,' + (.55 + rnd() * .35).toFixed(2) + ')">' + FX_CRY + '</i>');
+    ctx.anim(c, [{ transform:"scale(.15) rotate(" + ((rnd() * 60 - 30) | 0) + "deg)", opacity:0, offset:0 }, { opacity:1, offset:.5 }, { transform:"scale(1) rotate(0deg)", opacity:1, offset:1 }], { duration:620, delay:180 + rnd() * 340, easing:"cubic-bezier(.2,.7,.3,1)", fill:"both" });
+  }
+  ctx.go(760);
+}, post: function(ctx, f){
+  var box = ctx.box, W = ctx.W;
+  var fr = box.querySelector(".f-frost"); if (fr) fr.style.display = "none";
+  [].forEach.call(box.querySelectorAll(".f-fc"), function(e){ e.style.display = "none"; });
+  ctx.sfx("wipe", 30); ctx.sfx("wipe", 460);
+  var iris = fxAdd(ctx, fxIris("frosty"));
+  ctx.anim(iris, [
+    { transform:"translate(" + (-.16 * W).toFixed(0) + "px," + (.06 * W).toFixed(0) + "px) scale(.2)", offset:0, easing:"cubic-bezier(.3,.1,.5,1)" },
+    { transform:"translate(" + (.09 * W).toFixed(0) + "px," + (-.07 * W).toFixed(0) + "px) scale(.3)", offset:.26, easing:"cubic-bezier(.3,.1,.5,1)" },
+    { transform:"translate(" + (-.07 * W).toFixed(0) + "px," + (-.03 * W).toFixed(0) + "px) scale(.48)", offset:.5, easing:"cubic-bezier(.3,.1,.5,1)" },
+    { transform:"translate(" + (.05 * W).toFixed(0) + "px," + (.04 * W).toFixed(0) + "px) scale(.82)", offset:.72, easing:"cubic-bezier(.3,.15,.45,1)" },
+    { transform:"translate(0px,0px) scale(1.7)", offset:.88, easing:"cubic-bezier(.3,.3,.4,1)" },
+    { transform:"translate(0px,0px) scale(4.9)", offset:1 }
+  ], { duration:1180, fill:"both" });
+  ctx.anim(f, [{ transform:"scale(1.06)", offset:0 }, { transform:"scale(1)", offset:1 }], { duration:1120, easing:FX_E2, fill:"both" });
+} };
+/* 进老虎机：三条拉霸带一左一右甩进来，滚轮连转两轮再减速，依次“咔、咔、咔”停在 7-7-7，叮一下反光 → 整排带子朝两边弹走，金星四溅 */
+FXP.slots = { dur: 1150, pre: function(ctx){
+  var SYMS = ["★","♦","♣","♥","★","♦","7"], COLS = ["#c9822f","#3f7bb0","#3a8a70","#c2413a","#c9822f","#3f7bb0","#c2413a"];
+  var dirs = [-1, 1, -1], delays = [0, 60, 120], k;
+  ctx.sfx("reel", 300);
+  for (k = 0; k < 3; k++){
+    var stopT = 280 + k * 80 + 760 * .82;
+    var band = fxAdd(ctx, '<div class="f-band" style="top:' + (k * 33.34).toFixed(2) + '%;height:33.6%">'
+      + '<div class="f-bwin"><div class="f-reel">' + SYMS.map(function(s, i){ return '<div class="f-sym" style="color:' + COLS[i] + '">' + s + '</div>'; }).join("") + '</div></div>'
+      + '<i class="f-glint" style="opacity:0"></i></div>');
+    ctx.anim(band, [{ transform:"translateX(" + (dirs[k] * 104) + "%)", offset:0 }, { transform:"translateX(0%)", offset:1 }], { duration:420, delay:delays[k], easing:"cubic-bezier(.2,.75,.25,1)", fill:"both" });
+    var reel = band.querySelector(".f-reel");
+    ctx.anim(reel, [
+      { transform:"translateY(0cqw)", offset:0, easing:"cubic-bezier(.4,0,.6,1)" },
+      { transform:"translateY(-44cqw)", offset:.3, easing:"linear" },
+      { transform:"translateY(-90cqw)", offset:.82, easing:"cubic-bezier(.2,.6,.3,1)" },
+      { transform:"translateY(-90cqw)", offset:1 }
+    ], { duration:760, delay:280 + k * 80, fill:"both" });
+    ctx.sfx("clunk", Math.round(stopT));
+    var gl = band.querySelector(".f-glint");
+    ctx.at(Math.round(stopT), function(){ ctx.anim(gl, [{ opacity:0, offset:0 }, { opacity:.95, offset:.3 }, { opacity:0, offset:1 }], { duration:420, easing:"ease-out", fill:"both" }); });
+  }
+  ctx.go(1120);
+}, post: function(ctx, f){
+  var box = ctx.box, i;
+  ctx.sfx("whoosh", 20);
+  [].forEach.call(box.querySelectorAll(".f-band"), function(b, k){
+    ctx.anim(b, [{ transform:"translateX(0%)", offset:0, easing:"cubic-bezier(.55,0,.35,1)" }, { transform:"translateX(" + (k % 2 ? 104 : -104) + "%)", offset:1 }], { duration:480, delay:k * 70, fill:"both" });
   });
-  var fog = fxAdd(ctx, '<div class="f-fog" style="opacity:0"></div>');
-  ctx.anim(fog, [{ transform:"translateY(" + (H * .2).toFixed(1) + "px)", opacity:0, offset:0 }, { transform:"translateY(" + (H * .044).toFixed(1) + "px)", opacity:1, offset:.12 }, { transform:"translateY(" + (H * -.398).toFixed(1) + "px)", opacity:1, offset:.46 }, { transform:"translateY(" + (H * -.866).toFixed(1) + "px)", opacity:1, offset:.82 }, { transform:"translateY(" + (H * -1.1).toFixed(1) + "px)", opacity:0, offset:1 }], { duration:1100, easing:"linear", fill:"both" });
-  ctx.go(505);
-}, post: function(ctx, f){
-  ctx.anim(f, [{ transform:"translateY(4.5%) scale(1.05)", opacity:0, offset:0 }, { opacity:1, offset:.22 }, { transform:"translateY(0%) scale(1)", opacity:1, offset:1 }], { duration:780, easing:FX_E2, fill:"both" });
+  ctx.anim(f, [{ transform:"scale(1.06)", offset:0 }, { transform:"scale(1)", offset:1 }], { duration:860, easing:FX_E2, fill:"both" });
+  var rnd = fxRnd(77);
+  for (i = 0; i < 8; i++){
+    var sz = 1 + rnd() * 1.4;
+    var sp = fxAdd(ctx, '<i class="f-sp" style="left:' + (30 + rnd() * 40).toFixed(1) + '%;top:' + (26 + rnd() * 30).toFixed(1) + '%;width:' + sz.toFixed(2) + 'cqw;height:' + sz.toFixed(2) + 'cqw;opacity:0"></i>');
+    ctx.anim(sp, [{ transform:"translateY(0px) scale(0)", opacity:0, offset:0 }, { transform:"translateY(0px) scale(1)", opacity:1, offset:.3 }, { transform:"translateY(-" + (3 + rnd() * 5).toFixed(1) + "cqw) scale(.4)", opacity:0, offset:1 }], { duration:700, delay:120 + rnd() * 240, easing:"ease-out", fill:"both" });
+  }
 } };
-/* 进胶卷：一条大胶片从右侧卷过，把雪地推向左边；胶卷页随胶片从右侧滑入、带点回弹停稳 */
-FXP.filmroll = { dur: 900, pre: function(ctx){
-  ctx.sfx("film");
-  if (ctx.old) ctx.anim(ctx.old, [{ transform:"translateX(0) scale(1)", opacity:1, offset:0 }, { transform:"translateX(-6%) scale(.975)", opacity:.7, offset:.5 }, { transform:"translateX(-17%) scale(.94)", opacity:0, offset:1 }], { duration:640, easing:FX_E1, fill:"forwards" });
-  var strip = fxAdd(ctx, FX_STRIP);
-  ctx.anim(strip, [{ transform:"translateX(118%) rotate(-7deg)", offset:0 }, { transform:"translateX(0%) rotate(-7deg)", offset:.5 }, { transform:"translateX(-118%) rotate(-7deg)", offset:1 }], { duration:980, delay:20, easing:"cubic-bezier(.45,.05,.55,.95)", fill:"both" });
-  ctx.go(490);
+/* 进拼贴蛋糕：格纹纸“啪”地拍在画面上（两角胶带压住），一把剪刀沿着中线一路剪下去（虚线裂开、纸屑飞起）→ 剪到底，纸分成两半朝两边翻开滑走，新画面弹进来 */
+FXP.scissor = { dur: 1000, pre: function(ctx){
+  var W = ctx.W, H = ctx.H, k;
+  ctx.sfx("paper", 40);
+  if (ctx.old) ctx.anim(ctx.old, [{ transform:"scale(1)", opacity:1, offset:0 }, { transform:"scale(.975)", opacity:1, offset:1 }], { duration:1200, easing:"ease-out", fill:"both" });
+  var sh = fxAdd(ctx, '<div class="f-sheet f-paper2"></div>');
+  ctx.anim(sh, [{ transform:"translate(6%,-7%) rotate(2.6deg) scale(1.05)", opacity:0, offset:0 }, { transform:"translate(0%,0%) rotate(0deg) scale(1)", opacity:1, offset:1 }], { duration:330, easing:"cubic-bezier(.2,.8,.25,1)", fill:"both" });
+  var t1 = fxAdd(ctx, '<i class="f-tape t1" style="opacity:0"></i>'), t2 = fxAdd(ctx, '<i class="f-tape t2" style="opacity:0"></i>');
+  ctx.anim(t1, [{ opacity:0, transform:"rotate(-24deg) scale(1.25)" }, { opacity:1, transform:"rotate(-24deg) scale(1)" }], { duration:200, delay:300, easing:"ease-out", fill:"both" });
+  ctx.anim(t2, [{ opacity:0, transform:"rotate(-18deg) scale(1.25)" }, { opacity:1, transform:"rotate(-18deg) scale(1)" }], { duration:200, delay:380, easing:"ease-out", fill:"both" });
+  var cut = fxAdd(ctx, '<div class="f-cut" style="opacity:0"></div>');
+  ctx.anim(cut, [{ opacity:0, transform:"scaleY(.015)", offset:0 }, { opacity:.95, transform:"scaleY(1)", offset:1 }], { duration:840, delay:420, easing:"cubic-bezier(.3,.2,.4,1)", fill:"both" });
+  var sc = fxAdd(ctx, '<div class="f-sciss"><i></i><i></i></div>');
+  ctx.anim(sc, [{ transform:"translateY(" + (-.22 * H).toFixed(0) + "px) rotate(-2deg)", offset:0, easing:"cubic-bezier(.35,.1,.5,1)" }, { transform:"translateY(" + (.5 * H).toFixed(0) + "px) rotate(2deg)", offset:.7, easing:"cubic-bezier(.35,.1,.5,1)" }, { transform:"translateY(" + (1.14 * H).toFixed(0) + "px) rotate(0deg)", offset:1 }], { duration:880, delay:380, fill:"both" });
+  var b1 = [], b2 = [], j, N = 9;
+  for (j = 0; j <= N; j++){
+    var o = j / N;
+    b1.push({ transform:"rotate(" + (j % 2 ? 8 : -12) + "deg)", offset:o });
+    b2.push({ transform:"rotate(" + (j % 2 ? -8 : 12) + "deg)", offset:o });
+  }
+  ctx.anim(sc.children[0], b1, { duration:880, delay:380, easing:"ease-in-out", fill:"both" });
+  ctx.anim(sc.children[1], b2, { duration:880, delay:380, easing:"ease-in-out", fill:"both" });
+  ctx.sfx("rip", 520);
+  var rnd = fxRnd(37), BITS = ["", "pk", "mt", "kr"];
+  for (k = 0; k < 6; k++){
+    var by = 12 + k * 14 + rnd() * 6, bx = 50 + (rnd() * 4 - 2);
+    var bt = fxAdd(ctx, '<i class="f-bit ' + BITS[k % 4] + '" style="left:' + bx.toFixed(1) + '%;top:' + by.toFixed(1) + '%;opacity:0"></i>');
+    ctx.anim(bt, [{ transform:"translate(0px,0px) rotate(0deg)", opacity:0, offset:0 }, { opacity:1, offset:.15 }, { transform:"translate(" + ((rnd() * 10 - 5 + (k % 2 ? 5 : -5)) * W / 100).toFixed(0) + "px," + ((4 + rnd() * 5) * W / 100).toFixed(0) + "px) rotate(" + ((rnd() * 300 - 150) | 0) + "deg)", opacity:0, offset:1 }], { duration:420, delay:560 + k * 120, easing:"cubic-bezier(.2,.5,.5,1)", fill:"both" });
+  }
+  ctx.go(1180);
 }, post: function(ctx, f){
-  ctx.anim(f, [{ transform:"translateX(17%) scale(1.03)", opacity:0, offset:0 }, { opacity:1, offset:.16 }, { transform:"translateX(-.9%) scale(1.004)", opacity:1, offset:.68 }, { transform:"translateX(.25%) scale(1)", opacity:1, offset:.86 }, { transform:"translateX(0) scale(1)", opacity:1, offset:1 }], { duration:860, easing:FX_E2, fill:"both" });
-} };
-/* 胶卷 → 雪地第二段：胶片反向快速倒回，画面被拉回雪原 */
-FXP.rewind = { dur: 940, pre: function(ctx){
-  ctx.sfx("rewind");
-  if (ctx.old) ctx.anim(ctx.old, [{ transform:"translateX(0) scale(1)", opacity:1, offset:0 }, { transform:"translateX(6%) scale(.975)", opacity:.7, offset:.5 }, { transform:"translateX(16%) scale(.94)", opacity:0, offset:1 }], { duration:600, easing:FX_E1, fill:"forwards" });
-  var strip = fxAdd(ctx, FX_STRIP);
-  ctx.anim(strip, [{ transform:"translateX(-118%) rotate(7deg)", offset:0 }, { transform:"translateX(0%) rotate(7deg)", offset:.5 }, { transform:"translateX(118%) rotate(7deg)", offset:1 }], { duration:860, delay:20, easing:"cubic-bezier(.45,.05,.55,.95)", fill:"both" });
-  ctx.go(450);
-}, post: function(ctx, f){
-  ctx.anim(f, [{ transform:"translateX(-15%) scale(1.05)", opacity:0, offset:0 }, { opacity:1, offset:.18 }, { transform:"translateX(.8%) scale(1.008)", opacity:1, offset:.7 }, { transform:"translateX(0) scale(1)", opacity:1, offset:1 }], { duration:900, easing:FX_E2, fill:"both" });
-} };
-/* 进录像带：老电视关机塌成一条亮线 → 再“啪”地从一条横线弹开成满屏，扫过一道信号条 */
-FXP.crt = { dur: 920, pre: function(ctx){
-  ctx.me.frame.style.background = "#06080e";
-  ctx.sfx("crt");
-  if (ctx.old) ctx.anim(ctx.old, [{ transform:"scale(1,1)", opacity:1, offset:0 }, { transform:"scale(.985,.55)", opacity:1, offset:.4 }, { transform:"scale(.94,.012)", opacity:1, offset:.8 }, { transform:"scale(.35,.008)", opacity:0, offset:1 }], { duration:300, easing:"cubic-bezier(.5,.05,.8,.6)", fill:"forwards" });
-  var top = fxAdd(ctx, '<div class="f-dhalf f-dtop" style="opacity:0"></div>'), bot = fxAdd(ctx, '<div class="f-dhalf f-dbot" style="opacity:0"></div>');
-  var line = fxAdd(ctx, '<div class="f-line" style="opacity:0"></div>');
-  ctx.anim(top, [{ opacity:0, offset:0 }, { opacity:1, offset:1 }], { duration:170, easing:"ease-in", fill:"forwards" });
-  ctx.anim(bot, [{ opacity:0, offset:0 }, { opacity:1, offset:1 }], { duration:170, easing:"ease-in", fill:"forwards" });
-  ctx.anim(line, [{ opacity:0, transform:"scaleX(.2)", offset:0 }, { opacity:1, transform:"scaleX(1)", offset:.5 }, { opacity:1, transform:"scaleX(.98)", offset:1 }], { duration:330, delay:170, easing:"cubic-bezier(.2,.8,.3,1)", fill:"both" });
-  ctx.go(330);
-}, post: function(ctx, f){
-  var top = ctx.box.querySelector(".f-dtop"), bot = ctx.box.querySelector(".f-dbot"), line = ctx.box.querySelector(".f-line");
-  ctx.anim(f, [{ transform:"scale(1.06,.006)", offset:0 }, { transform:"scale(1.05,.5)", offset:.38 }, { transform:"scale(1.03,1.04)", offset:.72 }, { transform:"scale(1,1)", offset:1 }], { duration:600, easing:"cubic-bezier(.22,.68,.24,1)", fill:"both" });
-  if (line) ctx.anim(line, [{ opacity:1, transform:"scaleX(1)", offset:0 }, { opacity:0, transform:"scaleX(1.5)", offset:1 }], { duration:260, delay:50, easing:"ease-out", fill:"forwards" });
-  if (top) ctx.anim(top, [{ transform:"translateY(0%)", offset:0 }, { transform:"translateY(-101%)", offset:1 }], { duration:520, delay:40, easing:"cubic-bezier(.3,.6,.3,1)", fill:"both" });
-  if (bot) ctx.anim(bot, [{ transform:"translateY(0%)", offset:0 }, { transform:"translateY(101%)", offset:1 }], { duration:520, delay:40, easing:"cubic-bezier(.3,.6,.3,1)", fill:"both" });
-  var scan = fxAdd(ctx, '<div class="f-scan" style="opacity:0"></div>');
-  ctx.anim(scan, [{ transform:"translateY(-110%)", opacity:0, offset:0 }, { opacity:.5, offset:.35 }, { opacity:.5, offset:.7 }, { transform:"translateY(460%)", opacity:0, offset:1 }], { duration:760, delay:120, easing:"linear", fill:"both" });
-} };
-/* 进刮霜窗：霜从左右两边爬满玻璃 → 再像被指尖从中间抹开一样向两边散开 */
-FXP.frost = { dur: 800, pre: function(ctx){
-  ctx.sfx("frost");
-  if (ctx.old) ctx.anim(ctx.old, [{ transform:"scale(1)", opacity:1, offset:0 }, { transform:"scale(1.035)", opacity:.9, offset:1 }], { duration:520, easing:"ease-out", fill:"forwards" });
-  var l = fxAdd(ctx, '<div class="f-fz l">' + FX_FZC + '</div>'), r = fxAdd(ctx, '<div class="f-fz r">' + FX_FZC + '</div>');
-  ctx.anim(l, [{ transform:"translateX(-101%)", offset:0 }, { transform:"translateX(0%)", offset:1 }], { duration:440, easing:FX_E1, fill:"both" });
-  ctx.anim(r, [{ transform:"translateX(101%)", offset:0 }, { transform:"translateX(0%)", offset:1 }], { duration:440, easing:FX_E1, fill:"both" });
-  ctx.go(420);
-}, post: function(ctx, f){
-  var l = ctx.box.querySelector(".f-fz.l"), r = ctx.box.querySelector(".f-fz.r");
-  ctx.sfx("wipe", 40);
-  ctx.anim(f, [{ transform:"scale(1.05)", opacity:1, offset:0 }, { transform:"scale(1)", opacity:1, offset:1 }], { duration:760, easing:FX_E2, fill:"both" });
-  var kf = function(s){ return [{ transform:"translateX(0%)", opacity:1, offset:0 }, { transform:"translateX(" + (s * 104) + "%)", opacity:1, offset:.72 }, { transform:"translateX(" + (s * 108) + "%)", opacity:0, offset:1 }]; };
-  if (l) ctx.anim(l, kf(-1), { duration:620, easing:"cubic-bezier(.5,.05,.4,1)", fill:"both" });
-  if (r) ctx.anim(r, kf(1), { duration:620, easing:"cubic-bezier(.5,.05,.4,1)", fill:"both" });
-} };
-/* 进老虎机：下一关像滚轮从上方转下来、过冲一点再“咯噔”停住，上一关顺势往下让位（两关一起滚，接缝不见） */
-FXP.reel = { dur: 900, pre: function(ctx){ ctx.go(0); }, post: function(ctx, f){
-  ctx.sfx("reel"); ctx.sfx("clunk", 610);
-  ctx.anim(f, [{ transform:"translateY(-100%)", offset:0, easing:"cubic-bezier(.3,.38,.35,1)" }, { transform:"translateY(0%)", offset:.73, easing:"ease-in" }, { transform:"translateY(-.9%)", offset:.87, easing:"ease-out" }, { transform:"translateY(0%)", offset:1 }], { duration:820, easing:"linear", fill:"both" });
-  if (ctx.old) ctx.anim(ctx.old, [{ transform:"translateY(0%)", offset:0 }, { transform:"translateY(104%)", offset:1 }], { duration:760, easing:"cubic-bezier(.42,.12,.5,.72)", fill:"both" });
-} };
-/* 进拼贴蛋糕：上下两张撕边纸合拢盖住上一关，再向两边撕开，露出下面微微放大落定的蛋糕页 */
-FXP.torn = { dur: 760, pre: function(ctx){
-  ctx.sfx("whoosh");
-  var top = fxAdd(ctx, '<div class="f-torn t"></div>'), bot = fxAdd(ctx, '<div class="f-torn b"></div>');
-  top.style.clipPath = tornClip(true); top.style.webkitClipPath = top.style.clipPath;
-  bot.style.clipPath = tornClip(false); bot.style.webkitClipPath = bot.style.clipPath;
-  if (ctx.old) ctx.anim(ctx.old, [{ transform:"scale(1)", opacity:1, offset:0 }, { transform:"scale(.985)", opacity:.9, offset:1 }], { duration:420, easing:"ease-out", fill:"forwards" });
-  ctx.anim(top, [{ transform:"translateY(-104%) rotate(-1.2deg)", offset:0 }, { transform:"translateY(0%) rotate(0deg)", offset:1 }], { duration:330, easing:FX_E1, fill:"both" });
-  ctx.anim(bot, [{ transform:"translateY(104%) rotate(1.2deg)", offset:0 }, { transform:"translateY(0%) rotate(0deg)", offset:1 }], { duration:330, easing:FX_E1, fill:"both" });
-  ctx.go(300);
-}, post: function(ctx, f){
-  var top = ctx.box.querySelector(".f-torn.t"), bot = ctx.box.querySelector(".f-torn.b");
+  var box = ctx.box, W = ctx.W, k;
+  [".f-sheet", ".f-tape", ".f-cut", ".f-sciss", ".f-bit"].forEach(function(q){ [].forEach.call(box.querySelectorAll(q), function(e){ e.style.display = "none"; }); });
   ctx.sfx("rip", 30);
-  ctx.anim(f, [{ transform:"scale(1.075)", opacity:1, offset:0 }, { transform:"scale(1)", opacity:1, offset:1 }], { duration:720, easing:FX_E2, fill:"both" });
-  if (top) ctx.anim(top, [{ transform:"translateY(0%) rotate(0deg)", offset:0 }, { transform:"translateY(-1.2%) rotate(0deg)", offset:.2 }, { transform:"translateY(-104%) rotate(-2.4deg)", offset:1 }], { duration:560, easing:"cubic-bezier(.45,.05,.35,1)", fill:"both" });
-  if (bot) ctx.anim(bot, [{ transform:"translateY(0%) rotate(0deg)", offset:0 }, { transform:"translateY(1.2%) rotate(0deg)", offset:.2 }, { transform:"translateY(104%) rotate(2.4deg)", offset:1 }], { duration:560, easing:"cubic-bezier(.45,.05,.35,1)", fill:"both" });
+  var hl = fxAdd(ctx, '<div class="f-half l"></div>'), hr = fxAdd(ctx, '<div class="f-half r"></div>');
+  ctx.anim(hl, [
+    { transform:"rotate(0deg)", opacity:1, offset:0, easing:"cubic-bezier(.4,.05,.6,.5)" },
+    { transform:"rotate(-2.6deg)", opacity:1, offset:.16, easing:"cubic-bezier(.45,.05,.65,.5)" },
+    { transform:"translate(-20%,8%) rotate(-10deg)", opacity:1, offset:.52, easing:"cubic-bezier(.4,.05,.7,.6)" },
+    { transform:"translate(-84%,54%) rotate(-27deg)", opacity:0, offset:1 }
+  ], { duration:800, fill:"both" });
+  ctx.anim(hr, [
+    { transform:"rotate(0deg)", opacity:1, offset:0, easing:"cubic-bezier(.4,.05,.6,.5)" },
+    { transform:"rotate(2.6deg)", opacity:1, offset:.16, easing:"cubic-bezier(.45,.05,.65,.5)" },
+    { transform:"translate(20%,8%) rotate(10deg)", opacity:1, offset:.52, easing:"cubic-bezier(.4,.05,.7,.6)" },
+    { transform:"translate(84%,54%) rotate(27deg)", opacity:0, offset:1 }
+  ], { duration:800, delay:80, fill:"both" });
+  ctx.anim(f, [{ transform:"scale(1.075) rotate(.5deg)", opacity:1, offset:0 }, { transform:"scale(1) rotate(0deg)", opacity:1, offset:1 }], { duration:880, easing:FX_E2, fill:"both" });
+  var rnd = fxRnd(53), BITS = ["", "pk", "mt", "kr"];
+  for (k = 0; k < 6; k++){
+    var sz = (0.9 + rnd() * 1.3) * 1.4;
+    var bt = fxAdd(ctx, '<i class="f-bit ' + BITS[k % 4] + '" style="left:' + (42 + rnd() * 16).toFixed(1) + '%;top:' + (30 + rnd() * 28).toFixed(1) + '%;width:' + (sz * 1.3).toFixed(2) + 'cqw;height:' + sz.toFixed(2) + 'cqw"></i>');
+    var dx = (rnd() * 18 - 9) * W / 100, dy = (.28 + rnd() * .22) * W;
+    ctx.anim(bt, [{ transform:"translate(0px,0px) rotate(0deg)", opacity:0, offset:0 }, { opacity:1, offset:.08 }, { transform:"translate(" + dx.toFixed(0) + "px," + dy.toFixed(0) + "px) rotate(" + ((rnd() * 420 - 210) | 0) + "deg)", opacity:0, offset:1 }], { duration:720 + rnd() * 220, delay:rnd() * 120, easing:"cubic-bezier(.25,.4,.5,1)", fill:"both" });
+  }
 } };
-/* 进礼物：四个包装角合拢 → 红条纹丝带交叉、弹出蝴蝶结 → 包装角沿丝带向外翻开，礼物页从里面放大出现 */
-FXP.ribbon = { dur: 800, pre: function(ctx){
-  var box = ctx.box, W = ctx.W, H = ctx.H;
-  ctx.sfx("ribbon");
-  [["tl", -W * .54, -H * .54], ["tr", W * .54, -H * .54], ["bl", -W * .54, H * .54], ["br", W * .54, H * .54]].forEach(function(q, k){
-    var e = fxAdd(ctx, '<div class="f-flapq ' + q[0] + '"></div>');
-    ctx.anim(e, [{ transform:"translate(" + q[1].toFixed(1) + "px," + q[2].toFixed(1) + "px) rotate(" + (k % 2 ? 4 : -4) + "deg)", offset:0 }, { transform:"translate(0px,0px) rotate(0deg)", offset:1 }], { duration:380, delay:60, easing:FX_E1, fill:"both" });
-  });
-  var rh = fxAdd(ctx, '<div class="f-rh"></div>'), rv = fxAdd(ctx, '<div class="f-rv"></div>');
-  ctx.anim(rh, [{ transform:"translateX(-101%)", offset:0 }, { transform:"translateX(0%)", offset:1 }], { duration:260, delay:150, easing:"cubic-bezier(.3,.7,.3,1)", fill:"both" });
-  ctx.anim(rv, [{ transform:"translateY(-101%)", offset:0 }, { transform:"translateY(0%)", offset:1 }], { duration:260, delay:220, easing:"cubic-bezier(.3,.7,.3,1)", fill:"both" });
-  var bow = fxAdd(ctx, '<div class="f-bow">' + FX_BOW + '</div>');
-  ctx.anim(bow, [{ transform:"translate(-50%,-50%) scale(.2) rotate(-20deg)", opacity:0, offset:0 }, { transform:"translate(-50%,-50%) scale(1.16) rotate(4deg)", opacity:1, offset:.7 }, { transform:"translate(-50%,-50%) scale(1) rotate(0deg)", opacity:1, offset:1 }], { duration:340, delay:340, easing:"cubic-bezier(.2,.8,.3,1.2)", fill:"both" });
-  ctx.go(520);
+/* 进礼物：彩纸礼花筒从下面弹上来晃了晃，“嘭”——满屏彩屑和彩带喷出去、白闪一下 → 彩屑从上面飘落下来，新画面落定 */
+FXP.popper = { dur: 1550, pre: function(ctx){
+  var W = ctx.W, H = ctx.H, M = Math.max(W, H), k;
+  ctx.sfx("whoosh", 60);
+  var cone = fxAdd(ctx, '<i class="f-cone"></i>');
+  ctx.anim(cone, [
+    { transform:"translateY(130%) rotate(-34deg)", opacity:0, offset:0, easing:"cubic-bezier(.2,.8,.3,1.2)" },
+    { transform:"translateY(0%) rotate(-22deg)", opacity:1, offset:.22 },
+    { transform:"translateY(0%) rotate(-30deg)", opacity:1, offset:.34 },
+    { transform:"translateY(0%) rotate(-18deg)", opacity:1, offset:.46 },
+    { transform:"translateY(0%) rotate(-23deg)", opacity:1, offset:.56 },
+    { transform:"translateY(-6%) rotate(-22deg) scale(1.16)", opacity:1, offset:.78 }
+  ], { duration:700, easing:"linear", fill:"both" });
+  var COL = ["#e8574a","#f4b942","#4fa88b","#5b9bd5","#ef8fb0","#8f7bd8","#fff1c9","#f08a4b"], rnd = fxRnd(13);
+  for (k = 0; k < 24; k++){
+    var ang = -Math.PI * (.1 + rnd() * .8), dist = (.42 + rnd() * .5) * M, w = 1.05 + rnd() * 1.1, h = .65 + rnd() * .65;
+    var c = fxAdd(ctx, '<i class="f-cf" style="left:11%;top:74%;width:' + w.toFixed(2) + 'cqw;height:' + h.toFixed(2) + 'cqw;background:' + COL[(rnd() * COL.length) | 0] + '"></i>');
+    ctx.anim(c, [{ transform:"translate(0px,0px) rotate(0deg) scale(.3)", opacity:0, offset:0 }, { opacity:1, offset:.08 }, { transform:"translate(" + (Math.cos(ang) * dist).toFixed(0) + "px," + (Math.sin(ang) * dist * .72).toFixed(0) + "px) rotate(" + ((rnd() * 520 - 260) | 0) + "deg) scale(1)", opacity:1, offset:.72 }, { transform:"translate(" + (Math.cos(ang) * dist * 1.12).toFixed(0) + "px," + (Math.sin(ang) * dist * .72 + .16 * H).toFixed(0) + "px) rotate(" + ((rnd() * 720 - 360) | 0) + "deg) scale(1)", opacity:0, offset:1 }], { duration:720 + rnd() * 240, delay:520 + rnd() * 40, easing:"cubic-bezier(.12,.6,.3,1)", fill:"both" });
+  }
+  var SC = ["#f4b942","#e8574a","#4fa88b","#ef8fb0"];
+  for (k = 0; k < 4; k++){
+    var sa = -Math.PI * (.18 + k * .2), sd = (.5 + rnd() * .3) * M;
+    var st = fxAdd(ctx, '<i class="f-str" style="left:11%;top:72%;color:' + SC[k] + '">' + FX_STREAM + '</i>');
+    ctx.anim(st, [{ transform:"translate(0px,0px) rotate(0deg) scale(.3)", opacity:0, offset:0 }, { opacity:1, offset:.1 }, { transform:"translate(" + (Math.cos(sa) * sd).toFixed(0) + "px," + (Math.sin(sa) * sd * .72).toFixed(0) + "px) rotate(" + (k % 2 ? 200 : -160) + "deg) scale(1)", opacity:1, offset:.74 }, { transform:"translate(" + (Math.cos(sa) * sd * 1.15).toFixed(0) + "px," + (Math.sin(sa) * sd * .72 + .14 * H).toFixed(0) + "px) rotate(" + (k % 2 ? 290 : -240) + "deg) scale(1)", opacity:0, offset:1 }], { duration:860 + rnd() * 160, delay:530 + rnd() * 40, easing:"cubic-bezier(.12,.6,.3,1)", fill:"both" });
+  }
+  var spk = fxAdd(ctx, '<i class="f-spk" style="opacity:0"></i>');
+  ctx.anim(spk, [{ transform:"rotate(0deg) scale(.2)", opacity:0, offset:0 }, { opacity:.9, offset:.3 }, { transform:"rotate(70deg) scale(1.5)", opacity:0, offset:1 }], { duration:520, delay:520, easing:"ease-out", fill:"both" });
+  var bw = fxAdd(ctx, '<div class="f-burstw" style="opacity:0"></div>');
+  ctx.anim(bw, [{ opacity:0, offset:0 }, { opacity:1, offset:1 }], { duration:230, delay:530, easing:"ease-in", fill:"both" });
+  ctx.sfx("popper", 530);
+  ctx.go(560);
 }, post: function(ctx, f){
-  var box = ctx.box, W = ctx.W, H = ctx.H;
-  ctx.sfx("ting", 30);
-  ctx.anim(f, [{ transform:"scale(1.08)", opacity:1, offset:0 }, { transform:"scale(1)", opacity:1, offset:1 }], { duration:760, easing:FX_E2, fill:"both" });
-  var tr = [[-W * .56, -H * .56, -5], [W * .56, -H * .56, 5], [-W * .56, H * .56, 5], [W * .56, H * .56, -5]];
-  [].forEach.call(box.querySelectorAll(".f-flapq"), function(e, k){
-    ctx.anim(e, [{ transform:"translate(0px,0px) rotate(0deg)", offset:0 }, { transform:"translate(0px,0px) rotate(0deg)", offset:.12 }, { transform:"translate(" + tr[k][0].toFixed(1) + "px," + tr[k][1].toFixed(1) + "px) rotate(" + tr[k][2] + "deg)", offset:1 }], { duration:560, easing:"cubic-bezier(.45,.05,.35,1)", fill:"both" });
-  });
-  var rh = box.querySelector(".f-rh"), rv = box.querySelector(".f-rv"), bow = box.querySelector(".f-bow");
-  if (rh) ctx.anim(rh, [{ transform:"translateX(0%)", opacity:1, offset:0 }, { transform:"translateX(102%)", opacity:1, offset:1 }], { duration:420, delay:40, easing:"cubic-bezier(.5,.05,.35,1)", fill:"both" });
-  if (rv) ctx.anim(rv, [{ transform:"translateY(0%)", opacity:1, offset:0 }, { transform:"translateY(102%)", opacity:1, offset:1 }], { duration:420, delay:40, easing:"cubic-bezier(.5,.05,.35,1)", fill:"both" });
-  if (bow) ctx.anim(bow, [{ transform:"translate(-50%,-50%) scale(1.12) rotate(2deg)", opacity:1, offset:0 }, { transform:"translate(-50%,-50%) scale(1.4) rotate(-16deg)", opacity:0, offset:1 }], { duration:380, delay:30, easing:"ease-out", fill:"both" });
+  var box = ctx.box, W = ctx.W, H = ctx.H, rnd = fxRnd(67), k;
+  var bw = box.querySelector(".f-burstw");
+  ctx.sfx("ting", 40);
+  [].forEach.call(box.querySelectorAll(".f-cone,.f-cf,.f-str,.f-spk"), function(e){ e.style.display = "none"; });
+  if (bw) ctx.anim(bw, [{ opacity:1, offset:0 }, { opacity:.8, offset:.25 }, { opacity:0, offset:1 }], { duration:460, easing:"cubic-bezier(.3,.4,.4,1)", fill:"both" });
+  ctx.anim(f, [{ transform:"scale(1.06)", offset:0 }, { transform:"scale(1)", offset:1 }], { duration:880, easing:FX_E2, fill:"both" });
+  var COL = ["#e8574a","#f4b942","#4fa88b","#5b9bd5","#ef8fb0","#8f7bd8","#fff1c9","#f08a4b"];
+  for (k = 0; k < 26; k++){
+    var w = 1.05 + rnd() * 1.2, h = .65 + rnd() * .7, x = 2 + rnd() * 96, rot = (rnd() * 560 - 280) | 0;
+    var c = fxAdd(ctx, '<i class="f-cf" style="left:' + x.toFixed(1) + '%;top:0;width:' + w.toFixed(2) + 'cqw;height:' + h.toFixed(2) + 'cqw;background:' + COL[(rnd() * COL.length) | 0] + '"></i>');
+    ctx.anim(c, [{ transform:"translateY(" + (-.18 * H).toFixed(0) + "px) rotate(0deg)", opacity:1, offset:0 }, { opacity:1, offset:.72 }, { transform:"translateY(" + (1.16 * H).toFixed(0) + "px) rotate(" + rot + "deg)", opacity:0, offset:1 }], { duration:800 + rnd() * 420, delay:rnd() * 240, easing:"cubic-bezier(.3,.1,.7,.9)", fill:"both" });
+  }
+  for (k = 0; k < 4; k++){
+    var sx = 8 + rnd() * 84, srot = (rnd() * 40 - 20) | 0;
+    var st = fxAdd(ctx, '<i class="f-str" style="left:' + sx.toFixed(1) + '%;top:0;color:' + COL[(rnd() * 6) | 0] + '">' + FX_STREAM + '</i>');
+    ctx.anim(st, [{ transform:"translateY(" + (-.16 * H).toFixed(0) + "px) rotate(0deg)", opacity:1, offset:0 }, { opacity:1, offset:.75 }, { transform:"translateY(" + (1.14 * H).toFixed(0) + "px) rotate(" + srot + "deg)", opacity:0, offset:1 }], { duration:980 + rnd() * 360, delay:rnd() * 180, easing:"cubic-bezier(.3,.1,.7,.9)", fill:"both" });
+  }
 } };
-/* 进手写信：奶油色信封合上来盖满画面 → 红色火漆“啪”地盖下 → 信封口掀开、淡去，信纸页从里面展开 */
-FXP.wax = { dur: 840, pre: function(ctx){
-  ctx.sfx("paper");
-  var env = fxAdd(ctx, '<div class="f-env"><div class="f-eflap"></div><div class="f-wax">' + FX_HEART + '</div></div>');
-  if (ctx.old) ctx.anim(ctx.old, [{ transform:"scale(1)", opacity:1, offset:0 }, { transform:"scale(1.03)", opacity:.85, offset:1 }], { duration:400, easing:"ease-out", fill:"forwards" });
-  ctx.anim(env, [{ transform:"scale(.56)", opacity:0, offset:0 }, { opacity:1, offset:.16 }, { transform:"scale(.86)", opacity:1, offset:.5 }, { transform:"scale(1)", opacity:1, offset:1 }], { duration:380, easing:FX_E1, fill:"both" });
-  var wa = env.querySelector(".f-wax");
-  ctx.anim(wa, [{ transform:"scale(1.9) rotate(-18deg)", opacity:0, offset:0 }, { transform:"scale(.92) rotate(0deg)", opacity:1, offset:.62 }, { transform:"scale(1.06) rotate(0deg)", opacity:1, offset:.82 }, { transform:"scale(1) rotate(0deg)", opacity:1, offset:1 }], { duration:260, delay:300, easing:"ease-out", fill:"both" });
-  ctx.sfx("wax", 330);
-  ctx.go(520);
+/* 进手写信：信纸抽上来，钢笔从左到右写下一行连笔字 → 信纸像书页一样向左翻过去，露出信纸页 */
+FXP.pen = { dur: 1000, pre: function(ctx){
+  var W = ctx.W;
+  ctx.sfx("paper", 40);
+  if (ctx.old) ctx.anim(ctx.old, [{ transform:"scale(1)", opacity:1, offset:0 }, { transform:"scale(.97)", opacity:1, offset:1 }], { duration:1000, easing:"ease-out", fill:"both" });
+  var sh = fxAdd(ctx, '<div class="f-paper3"><i class="f-rules"></i>'
+    + '<div class="f-inc"><svg viewBox="0 0 680 150" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M10 92C44 30 78 22 92 76c10 44 56 42 74-6 16-42 58-46 74 2 12 36 60 38 86-10 20-38 66-38 84 4 14 32 60 34 86-6 18-28 56-26 76 12 14 26 50 22 80-16"/><path d="M28 126c132-26 352 20 640-8"/></svg></div>'
+    + '<i class="f-nib">' + FX_NIB + '</i><i class="f-shade"></i></div>');
+  ctx.anim(sh, [{ transform:"translateY(101%)", offset:0, easing:"cubic-bezier(.3,.75,.25,1)" }, { transform:"translateY(0%)", offset:1 }], { duration:620, fill:"both" });
+  var ink = sh.querySelector(".f-inc svg"), paths = ink.querySelectorAll("path"), L1 = 0, L2 = 0;
+  try { L1 = paths[0].getTotalLength(); L2 = paths[1].getTotalLength(); } catch (e) {}
+  if (L1){
+    paths[0].style.strokeDasharray = "" + L1; paths[0].style.strokeDashoffset = "" + L1;
+    ctx.anim(paths[0], [{ strokeDashoffset:L1 }, { strokeDashoffset:0 }], { duration:520, delay:640, easing:"cubic-bezier(.35,.1,.4,1)", fill:"both" });
+    paths[1].style.strokeDasharray = "" + L2; paths[1].style.strokeDashoffset = "" + L2;
+    ctx.anim(paths[1], [{ strokeDashoffset:L2 }, { strokeDashoffset:0 }], { duration:190, delay:1150, easing:"ease-out", fill:"both" });
+  } else ctx.anim(ink, [{ opacity:0 }, { opacity:1 }], { duration:400, delay:680, fill:"both" });
+  var nib = sh.querySelector(".f-nib");
+  ctx.anim(nib, [
+    { transform:"translate(" + (.08 * W).toFixed(0) + "px," + (.19 * W).toFixed(0) + "px) rotate(18deg)", opacity:0, offset:0, easing:"ease-out" },
+    { transform:"translate(" + (.14 * W).toFixed(0) + "px," + (.21 * W).toFixed(0) + "px) rotate(21deg)", opacity:1, offset:.12, easing:"ease-in-out" },
+    { transform:"translate(" + (.3 * W).toFixed(0) + "px," + (.17 * W).toFixed(0) + "px) rotate(19deg)", opacity:1, offset:.36, easing:"ease-in-out" },
+    { transform:"translate(" + (.48 * W).toFixed(0) + "px," + (.22 * W).toFixed(0) + "px) rotate(22deg)", opacity:1, offset:.6, easing:"ease-in-out" },
+    { transform:"translate(" + (.68 * W).toFixed(0) + "px," + (.18 * W).toFixed(0) + "px) rotate(19deg)", opacity:1, offset:.84, easing:"ease-in-out" },
+    { transform:"translate(" + (.84 * W).toFixed(0) + "px," + (.2 * W).toFixed(0) + "px) rotate(21deg)", opacity:1, offset:.94, easing:"ease-out" },
+    { transform:"translate(" + (.97 * W).toFixed(0) + "px," + (.06 * W).toFixed(0) + "px) rotate(28deg)", opacity:0, offset:1 }
+  ], { duration:880, delay:520, easing:"linear", fill:"both" });
+  ctx.go(1280);
 }, post: function(ctx, f){
-  var env = ctx.box.querySelector(".f-env"), flap = env && env.querySelector(".f-eflap");
-  ctx.anim(f, [{ transform:"scale(.94)", opacity:0, offset:0 }, { opacity:1, offset:.3 }, { transform:"scale(1.012)", opacity:1, offset:.78 }, { transform:"scale(1)", opacity:1, offset:1 }], { duration:820, easing:FX_E2, fill:"both" });
-  if (flap) ctx.anim(flap, [{ transform:"perspective(90cqw) rotateX(0deg)", offset:0 }, { transform:"perspective(90cqw) rotateX(-150deg)", offset:1 }], { duration:420, easing:"cubic-bezier(.4,.05,.3,1)", fill:"both" });
-  if (env) ctx.anim(env, [{ opacity:1, offset:0 }, { opacity:1, offset:.26 }, { opacity:0, offset:.72 }], { duration:760, delay:40, easing:"ease-in-out", fill:"both" });
+  var box = ctx.box, W = ctx.W;
+  var sh = box.querySelector(".f-paper3");
+  ctx.sfx("whoosh", 20);
+  if (sh){
+    var P = "perspective(" + (W * 1.4).toFixed(0) + "px) ";
+    ctx.anim(sh, [{ transform:P + "rotateY(0deg)", opacity:1, offset:0, easing:"cubic-bezier(.5,.05,.35,1)" }, { transform:P + "rotateY(-58deg)", opacity:1, offset:.55, easing:"ease-in" }, { transform:P + "rotateY(-96deg)", opacity:0, offset:.92 }, { transform:P + "rotateY(-98deg)", opacity:0, offset:1 }], { duration:780, fill:"both" });
+    var shade = sh.querySelector(".f-shade");
+    if (shade) ctx.anim(shade, [{ opacity:0, offset:0 }, { opacity:.55, offset:.55 }, { opacity:.55, offset:1 }], { duration:720, easing:"ease-in", fill:"both" });
+  }
+  ctx.anim(f, [{ transform:"translateX(1.4%) scale(1.05)", opacity:1, offset:0 }, { transform:"translateX(0%) scale(1)", opacity:1, offset:1 }], { duration:900, easing:FX_E2, fill:"both" });
 } };
-/* 进灯墙：画面暗成夜蓝 → 几颗彩色小灯沿斜线一颗一颗点亮 → 黑夜淡去，灯墙在身后亮起来 */
-FXP.bulbs = { dur: 1280, pre: function(ctx){
-  ctx.sfx("sw");
-  if (ctx.old) ctx.anim(ctx.old, [{ transform:"scale(1)", opacity:1, offset:0 }, { transform:"scale(1.025)", opacity:.8, offset:1 }], { duration:300, easing:"ease-out", fill:"forwards" });
-  var night = fxAdd(ctx, '<div class="f-night" style="opacity:0"></div>');
-  ctx.anim(night, [{ opacity:0, offset:0 }, { opacity:1, offset:1 }], { duration:280, easing:"ease-in", fill:"forwards" });
-  ctx.go(280);
+/* 进灯墙：幕布暗下来，一根灯绳从上面垂下来荡了荡，被拉了一下——“咔”，灯丝闪两下亮起来，光晕和金色小光点升起来 */
+FXP.pull = { dur: 1700, pre: function(ctx){
+  var W = ctx.W, H = ctx.H;
+  if (ctx.old) ctx.anim(ctx.old, [{ transform:"scale(1)", opacity:1, offset:0 }, { transform:"scale(1.03)", opacity:1, offset:1 }], { duration:900, easing:"ease-out", fill:"both" });
+  var dk = fxAdd(ctx, '<div class="f-dark" style="opacity:0"></div>');
+  ctx.anim(dk, [{ opacity:0, offset:0 }, { opacity:1, offset:1 }], { duration:540, easing:"cubic-bezier(.4,0,.6,1)", fill:"both" });
+  var cord = fxAdd(ctx, '<div class="f-cord"><i class="f-bead"></i></div>');
+  ctx.anim(cord, [
+    { transform:"translateY(-110%) rotate(0deg)", offset:0, easing:"cubic-bezier(.35,0,.55,1)" },
+    { transform:"translateY(0%) rotate(0deg)", offset:.26, easing:"cubic-bezier(.3,0,.5,1)" },
+    { transform:"translateY(0%) rotate(11deg)", offset:.36, easing:"ease-in-out" },
+    { transform:"translateY(0%) rotate(-8deg)", offset:.46, easing:"ease-in-out" },
+    { transform:"translateY(0%) rotate(5deg)", offset:.55, easing:"ease-in-out" },
+    { transform:"translateY(0%) rotate(-2.5deg)", offset:.63, easing:"ease-in-out" },
+    { transform:"translateY(0%) rotate(0deg)", offset:.70, easing:"ease-in-out" },
+    { transform:"translateY(0%) rotate(0deg)", offset:.77, easing:"ease-in" },
+    { transform:"translateY(13%) rotate(0deg)", offset:.88, easing:"cubic-bezier(.2,.7,.3,1.2)" },
+    { transform:"translateY(0%) rotate(0deg)", offset:1 }
+  ], { duration:1100, delay:150, easing:"linear", fill:"both" });
+  ctx.sfx("click", 1120);
+  ctx.go(960);
 }, post: function(ctx, f){
-  var night = ctx.box.querySelector(".f-night");
-  ctx.anim(f, [{ transform:"scale(1.055)", opacity:1, offset:0 }, { transform:"scale(1)", opacity:1, offset:1 }], { duration:860, easing:FX_E2, fill:"both" });
-  if (night) ctx.anim(night, [{ opacity:1, offset:0 }, { opacity:1, offset:.14 }, { opacity:0, offset:1 }], { duration:760, delay:30, easing:"ease-in-out", fill:"both" });
-  ctx.sfx("chime", 130);
-  [["#ff8f7a", "255,143,122"], ["#ffd27a", "255,210,122"], ["#8fe0b0", "143,224,176"], ["#9cc4f2", "156,196,242"], ["#f7adc0", "247,173,192"]].forEach(function(c, k){
-    var b = fxAdd(ctx, '<i class="f-bulb" style="left:' + (17 + k * 16) + '%;top:' + (45 + (k % 2 ? -5 : 5) - k * 1.2).toFixed(1) + '%;--c:' + c[0] + ';--h:rgba(' + c[1] + ',.75);--h2:rgba(' + c[1] + ',.28)"></i>');
-    ctx.anim(b, [{ transform:"scale(.1)", opacity:0, offset:0 }, { transform:"scale(1.3)", opacity:1, offset:.5 }, { transform:"scale(.9)", opacity:1, offset:.72 }, { transform:"scale(1)", opacity:1, offset:1 }], { duration:340, delay:120 + k * 70, easing:"ease-out", fill:"both" });
-    ctx.at(760 + k * 40, function(){ ctx.anim(b, [{ opacity:1, transform:"scale(1)", offset:0 }, { opacity:0, transform:"scale(1.25)", offset:1 }], { duration:320, easing:"ease-in", fill:"forwards" }); });
-  });
+  var box = ctx.box, W = ctx.W, H = ctx.H, k;
+  var dk = box.querySelector(".f-dark"), cord = box.querySelector(".f-cord");
+  ctx.sfx("sw", 30);
+  if (dk) ctx.anim(dk, [{ opacity:1, offset:0 }, { opacity:.35, offset:.07 }, { opacity:.9, offset:.14 }, { opacity:.2, offset:.24 }, { opacity:.7, offset:.32 }, { opacity:0, offset:.48 }, { opacity:0, offset:1 }], { duration:680, easing:"linear", fill:"both" });
+  if (cord) ctx.anim(cord, [{ transform:"translateY(0%) rotate(0deg)", opacity:1, offset:0, easing:"cubic-bezier(.3,0,.5,1)" }, { transform:"translateY(-135%) rotate(0deg)", opacity:1, offset:1 }], { duration:400, fill:"both" });
+  ctx.anim(f, [{ transform:"scale(1.07)", offset:0 }, { transform:"scale(1)", offset:1 }], { duration:1000, easing:FX_E2, fill:"both" });
+  ctx.sfx("chime", 150);
+  var flare = fxAdd(ctx, '<div class="f-flare" style="opacity:0"></div>');
+  ctx.anim(flare, [{ opacity:0, transform:"scale(.25)", offset:0, easing:"ease-out" }, { opacity:.95, offset:.3, easing:"ease-in-out" }, { opacity:0, transform:"scale(1.7)", offset:1 }], { duration:1160, delay:50, fill:"both" });
+  var rnd = fxRnd(91);
+  for (k = 0; k < 14; k++){
+    var sz = .7 + rnd() * 1.2, x = 8 + rnd() * 84, y = 34 + rnd() * 50;
+    var s = fxAdd(ctx, '<i class="f-sp" style="left:' + x.toFixed(1) + '%;top:' + y.toFixed(1) + '%;width:' + sz.toFixed(2) + 'cqw;height:' + sz.toFixed(2) + 'cqw;opacity:0"></i>');
+    ctx.anim(s, [{ transform:"translateY(0px) scale(.3)", opacity:0, offset:0 }, { opacity:1, offset:.3 }, { transform:"translateY(" + (-(0.1 + rnd() * .16) * H).toFixed(0) + "px) scale(1.1)", opacity:0, offset:1 }], { duration:820 + rnd() * 360, delay:120 + rnd() * 380, easing:"ease-out", fill:"both" });
+  }
 } };
 /* FX-ENTRIES */
 /* 关卡页面一解析完（再给图片 0.8 秒）就放出来，不用等所有图片都下载完；先到的那个算数 */
@@ -1475,9 +1812,9 @@ Player.prototype.go = function(i){
   var me = this, seg = this.list[i], run = ++this.run; if (!seg) return; this.i = i; this.quiet(); this.saveResume(i);
   var pre = this.pre; this.pre = null;
   if (pre && pre.i === i && pre.list === this.list && pre.f.isConnected) { if (pre.ready) this.show(pre.f, seg, run); else pre.go = function(){ if (run === me.run) me.show(pre.f, seg, run); }; return; }
-  if (pre) pre.f.remove();
+  if (pre) killFrame(pre.f);
   pageFor(seg).then(function(html){ if (run !== me.run) return;
-    var f = me.mk(seg); whenReady(f, function(){ if (run !== me.run) { f.remove(); return; } me.show(f, seg, run); });
+    var f = me.mk(seg); whenReady(f, function(){ if (run !== me.run) { killFrame(f); return; } me.show(f, seg, run); });
     f.srcdoc = html; me.frame.insertBefore(f, me.gate);
   }).catch(function(){ if (run !== me.run) return; me.tries = (me.tries || 0) + 1;
     if (me.tries <= 2) setTimeout(function(){ if (run === me.run) me.go(i); }, 2000); else { me.tries = 0; me.fxStop(); toast("这一关没加载出来，点「重播这一关」再试一次"); } });
@@ -1737,7 +2074,7 @@ if (PLAYID) (function(){
 
   /* 提前下载：按 manifest.json（每关会用到的图片、音效、字体），先把前两关和开头音乐下好再开始，其余的边看边在后台按顺序下 */
   var MAN = fetchRetry("manifest.json").then(function(r){ return r.ok ? r.json() : {}; }).catch(function(){ return {}; }), got = {};
-  function grab(u){ if (!got[u]) got[u] = fetchRetry(u, null, 3).then(function(r){ return r.ok ? r.blob() : null; }).catch(function(){ return null; }); return got[u]; }
+  function grab(u){ if (!got[u]) got[u] = fetchRetry(u, null, 3).then(function(r){ return r.ok ? r.blob().then(function(b){ try { if (b && b.close) b.close(); } catch (e) {} return true; }) : null; }).catch(function(){ return null; }); return got[u]; }
   function filesFor(man, segs){ var out = [], seen = {}; segs.forEach(function(sg){ (man[sg.id] || []).forEach(function(u){ if (!seen[u]) { seen[u] = 1; out.push(u); } }); }); return out; }
   function pool(jobs, k, onOne){ return new Promise(function(done){ var i = 0, act = 0, left = jobs.length; if (!left) return done();
     function next(){ while (act < k && i < jobs.length) { var job = jobs[i++]; act++; job().then(null, function(){}).then(function(){ act--; left--; if (onOne) onOne(); if (!left) done(); else next(); }); } } next(); }); }
@@ -1754,7 +2091,7 @@ if (PLAYID) (function(){
     cfgFor = function(sg){ return Promise.resolve(sg.cfg || {_tab:sg.tab || ""}); };
     /* 关卡里的图片偶尔下载失败（网不稳）：隔一会儿自动重新下载，最多 3 次 */
     var IMGRETRY = '<script>document.addEventListener("error",function(e){var t=e.target;if(!t||t.tagName!=="IMG"||!t.src||/^data:/.test(t.src))return;var n=+(t.getAttribute("data-rt")||0);if(n>=3)return;t.setAttribute("data-rt",n+1);setTimeout(function(){var s=t.src;t.src="";t.src=s;},1500*(n+1));},true);<\/script>';
-    pageFor = function(sg, pre){ return tpl(sg.file).then(function(t){ var c = JSON.parse(JSON.stringify(sg.cfg || {})); if (pre) c._pre = 1; var json = JSON.stringify(c).replace(/</g, "\\u003c"); return t.replace("<!--CFG-->", function(){ return IMGRETRY + "<script>window.CFG=" + json + "<\/script>"; }); }); };
+    pageFor = function(sg, pre){ return tpl(sg.file).then(function(t){ var c = JSON.parse(JSON.stringify(sg.cfg || {})); if (pre) c._pre = 1; var json = JSON.stringify(c).replace(/</g, "\\u003c"); return t.replace("<!--CFG-->", function(){ return IMGRETRY + CLEAN + "<script>window.CFG=" + json + "<\/script>"; }); }); };
     return MAN;
   }).then(function(man){
     var startI = RESUME ? RESUME.i : 0, seq = list.slice(startI).concat(list.slice(0, startI)), first = seq.slice(0, 2), rest = seq.slice(2);

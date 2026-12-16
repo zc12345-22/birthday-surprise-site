@@ -1,0 +1,4 @@
+User-agent: *
+Allow: /
+
+Sitemap: https://zc12345-22.github.io/birthday-surprise-site/sitemap.xml
