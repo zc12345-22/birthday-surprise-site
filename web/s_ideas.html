@@ -92,7 +92,7 @@ button:focus-visible{outline:3px solid var(--accent);outline-offset:3px}
 .pol .hat{position:absolute;top:calc(-205px*var(--k));height:calc(270px*var(--k));transform-origin:50% 100%;filter:drop-shadow(0 3px 4px rgba(0,0,0,.15))}
 .pol.l .hat{left:calc(310px*var(--k));rotate:16deg}.pol.r .hat{left:calc(45px*var(--k));rotate:-16deg}
 label.btn{cursor:pointer}
-/* ★ 合成一关：许愿蜡烛 / 奶油指尖印 / 麦克风吹蜡烛 */
+/* ★ 合成一关：许愿蜡烛 / 奶油指尖印 / 点烛火吹蜡烛 */
 .cdl{position:absolute;width:0;height:0;pointer-events:none;z-index:8;opacity:0}
 .cdl-gl{position:absolute;left:0;border-radius:50%;pointer-events:none;opacity:0;transform:translate(-50%,-50%);background:radial-gradient(closest-side,rgba(255,198,112,.55),rgba(255,170,80,.2) 45%,rgba(255,150,60,0) 72%)}
 .cdl-gl.on{animation:cdlGlow 2.6s ease-in-out infinite}
@@ -106,14 +106,6 @@ label.btn{cursor:pointer}
 .cdl-smk{position:absolute;left:0;top:0;border-radius:50%;pointer-events:none;background:radial-gradient(closest-side,rgba(242,242,248,.88),rgba(224,224,234,.42) 52%,rgba(220,220,232,0) 76%);filter:blur(2px);will-change:transform,opacity}
 .cdl-glow{position:absolute;border-radius:50%;pointer-events:none;z-index:7;opacity:0;background:radial-gradient(closest-side,rgba(255,192,112,.5),rgba(255,152,80,.22) 42%,rgba(255,130,60,0) 72%);will-change:opacity}
 .cp-dent{position:absolute;pointer-events:none;border-radius:50%;background:radial-gradient(ellipse at 40% 34%,rgba(108,70,44,.58),rgba(118,78,50,.26) 42%,rgba(126,86,56,0) 72%),radial-gradient(ellipse at 66% 74%,rgba(255,253,246,.92),rgba(255,253,246,0) 60%);filter:blur(.8px);will-change:transform,opacity}
-.mic-chip{position:absolute;z-index:41;display:flex;align-items:center;gap:.45em;border:0;border-radius:999px;background:rgba(255,246,230,.94);color:#5a3a22;font-family:var(--ui);font-weight:600;line-height:1.2;cursor:pointer;box-shadow:0 8px 22px rgba(0,0,0,.4),0 0 0 1px rgba(255,214,160,.6);white-space:nowrap;-webkit-tap-highlight-color:transparent}
-.mic-chip svg{display:block;flex:none}
-.mic-chip .mbars{display:none;align-items:flex-end;gap:2px;height:1.1em}
-.mic-chip .mbars i{display:block;width:.22em;height:100%;border-radius:2px;background:#e08a3c;transform-origin:50% 100%;transform:scaleY(.3)}
-.mic-chip.listen .mbars{display:flex}.mic-chip.listen .mico{display:none}
-.mic-chip.fail{background:rgba(70,58,50,.85);color:#ffe9c8;box-shadow:0 6px 16px rgba(0,0,0,.35)}
-.mic-chip.fail svg,.mic-chip.fail .mbars{display:none}
-.mic-tip{position:absolute;z-index:41;transform:translateX(-50%);white-space:nowrap;pointer-events:none;border-radius:999px;background:rgba(34,24,18,.62);color:#ffe6c2;font-family:var(--ui);font-weight:600;line-height:1.25;box-shadow:0 6px 16px rgba(0,0,0,.3),0 0 0 1px rgba(255,214,160,.28)}
 @keyframes cdlFlick{0%,100%{transform:translateX(-50%) scale(1,1) rotate(0deg)}22%{transform:translateX(-52%) scale(.94,1.07) rotate(-3deg)}46%{transform:translateX(-49%) scale(1.04,.95) rotate(2deg)}70%{transform:translateX(-51%) scale(.97,1.04) rotate(-1.5deg)}}
 @keyframes cdlGlow{0%,100%{opacity:.78;transform:translate(-50%,-50%) scale(1)}35%{opacity:.98;transform:translate(-50%,-50%) scale(1.06)}65%{opacity:.7;transform:translate(-50%,-50%) scale(.97)}}
 @media (prefers-reduced-motion: reduce){.cdl-fl.on{animation:none;transform:translateX(-50%) scale(1);opacity:1}.cdl-gl.on{animation:none;opacity:.9}}
@@ -139,7 +131,7 @@ var TIPS = {
   arrive: "最后一关：叮咚——你的礼物到了，礼盒从下面升上来，去门口看看？",
   door: "最后：叮咚，开门，门口就是他自己挑的那个礼盒，贴着「收件人：阿哲 · 你亲手挑的」。",
   kids: "（新）拼成合影 → 涂鸦一笔笔画出来 → 点一下设成手机壁纸：存到相册，锁屏上是这张合影，00:00、11月7日，弹出小鹿的消息。旧说明：1996 小时候的阿哲、1998 小时候的小鹿从两边滑进来 → 把两张往中间拖（点一下也行），「啪」地拼成一张合影 → 插着蜡烛的蛋糕推到他俩面前 → 按住画面一起吹蜡烛 → 四周的手绘涂鸦一笔一笔画出来 →「错过的那些生日，以后一起补上。」",
-  combo: "点快门拍一张 → 拿出照片显影 → 把帽子、墨镜拖到脸上（点一下也行）→ 戴好以后点空白处，剪刀沿着头外一圈剪下来，粘上竹签 → 一个插着蜡烛的奶油蛋糕升上来 → 点一下，纸片寿星斜着插进蛋糕 → 点一下关灯 → 许个愿，对着手机吹一口气（或点一下烛火）吹灭蜡烛，升起一缕烟 → 按住酒杯往上推（点一下也行），干一杯。奶油还能用指尖按出小坑。",
+  combo: "点快门拍一张 → 拿出照片显影 → 把帽子、墨镜拖到脸上（点一下也行）→ 戴好以后点空白处，剪刀沿着头外一圈剪下来，粘上竹签 → 一个插着蜡烛的奶油蛋糕升上来 → 点一下，纸片寿星斜着插进蛋糕 → 点一下关灯 → 许个愿，点一下烛火吹灭蜡烛，升起一缕烟 → 按住酒杯往上推（点一下也行），干一杯。奶油还能用指尖按出小坑。",
   cam: "点快门拍一张 → 相纸从出片口吐出来，点一下拿出来，慢慢显影 → 把右下角的帽子、墨镜拖到脸上（靠近就会自己吸上去；点一下也行，像素墨镜会从天上掉下来）→ 戴好以后点一下，照片塞进工牌。",
   gift: "把右边三样东西（前面环节留下的拍立得、登机牌票根、兑换券本）拖进盒子（点一下也行）→ 点一下盖上盖子 → 按住往下一拉系上丝带 → 点一下打蝴蝶结 → 礼物飞到礼物堆上。",
   head: "点一下他的脑袋：头盖掀开，飞出 11 样东西（带小贴纸和百分比），右边「脑容量」一路涨到 117%，红灯「内存不足」；再点一下：全部被挤出去，「小鹿」变大到占满画面，再「嗖」地钻回脑袋里，头盖咔哒合上，弹出「已保存」。",
@@ -744,7 +736,7 @@ function lightsOff(){ window.progVis && progVis(0);
   S.dk.animate([{opacity:0}, {opacity:1}], {duration:700, fill:"forwards"});
   if (S.cd) {   /* 合成一关：灯暗下来，烛光里先许愿、吹蜡烛 */
     S.cd.big.animate([{opacity:0}, {opacity:1}], {duration:900, fill:"forwards"});
-    later(function(){ S.phase = "candle"; hint("许个愿，再吹灭蜡烛（点一下烛火也行）", L.W * .5, L.H * .06); S.hint.style.color = "#fff3e0"; showMic(); showTip("吹不灭？直接点一下烛火，用手也能吹灭"); }, 620);
+    later(function(){ S.phase = "candle"; hint("许个愿，点一下烛火吹灭蜡烛", L.W * .5, L.H * .06); S.hint.style.color = "#fff3e0"; }, 620);
     return;
   }
   later(function(){ S.mg.animate([{transform:"translateY(110%)"}, {transform:"none"}], {duration:600, easing:"cubic-bezier(.3,1.2,.5,1)", fill:"forwards"}); S.mg.style.transform = "none"; }, 600);
@@ -802,7 +794,7 @@ function comboInsert(){
   later(function(){ S.phase = "dark"; hint("点一下，关灯", L.W * .5, L.H * .06); }, 700);
 }
 
-/* ===== 合成一关：许愿蜡烛 · 吹灭（麦克风 / 点烛火）· 一缕青烟 · 奶油上的指尖印 ===== */
+/* ===== 合成一关：许愿蜡烛 · 点一下烛火吹灭 · 一缕青烟 · 奶油上的指尖印 ===== */
 function rdm(){ try { return matchMedia("(prefers-reduced-motion: reduce)").matches; } catch(e) { return false; } }
 function makeCandle(ox, oy, k, b){
   var H = L.H, bx = ox + (818 - b[0]) * k, by = oy + (841 - b[1]) * k;
@@ -859,7 +851,7 @@ function creamPoke(p){
 }
 function candleTap(p){
   var c = S && S.cd; if (!c) return;
-  if (Math.abs(p[0] - c.x) < L.H * .085 && p[1] > c.y - (c.ch + c.wk + c.fh) - L.H * .07 && p[1] < c.y + L.H * .035) { blowOut("tap"); return; }
+  if (Math.abs(p[0] - c.x) < L.H * .085 && p[1] > c.y - (c.ch + c.wk + c.fh) - L.H * .07 && p[1] < c.y + L.H * .035) { blowOut(); return; }
   creamPoke(p);
 }
 function smokeWisp(){
@@ -880,9 +872,9 @@ function smokeWisp(){
     }, i * 70);
   })(i);
 }
-function blowOut(how){
+function blowOut(){
   if (!S || S.dead || S.phase !== "candle" || !S.cd) return;
-  S.phase = "busy"; hint(null); stopMic(); hideMic(); hideTip();
+  S.phase = "busy"; hint(null);
   var W = L.W, H = L.H, c = S.cd, fl = c.fl;
   fl.getAnimations().forEach(function(a){ a.cancel(); });
   fl.classList.remove("on"); fl.style.opacity = "0"; fl.style.transform = "translateX(-50%) scale(0)";
@@ -898,74 +890,6 @@ function blowOut(how){
   later(function(){ S.mg.animate([{transform:"translateY(110%)"}, {transform:"none"}], {duration:600, easing:"cubic-bezier(.3,1.2,.5,1)", fill:"forwards"}); S.mg.style.transform = "none"; }, 1900);
   later(function(){ S.phase = "toast"; hint("按住酒杯往上推，干一杯", L.W * .5, L.H * .06); S.hint.style.color = "#fff3e0"; }, 2400);
 }
-function showMic(){
-  if (!S || S.chip || !navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) return;
-  var W = L.W, H = L.H, b = el("button", "mic-chip", stage); b.type = "button";
-  var say = ""; try { say = matchMedia("(pointer: coarse)").matches ? "手机" : "麦克风"; } catch(e) {}
-  if (!say) say = "手机"; b.setAttribute("data-say", say);
-  b.style.cssText += ";right:" + W * .045 + "px;bottom:" + H * .07 + "px;font-size:" + Math.max(12, H * .042) + "px;padding:" + H * .024 + "px " + H * .04 + "px";
-  b.innerHTML = '<svg class="mico" viewBox="0 0 24 24" width="1.25em" height="1.25em" fill="none" stroke="#8a4a22" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="3" width="6" height="11" rx="3" fill="#e08a3c"/><path d="M5.5 11.5a6.5 6.5 0 0 0 13 0M12 18v3"/></svg><span class="mbars"><i></i><i></i><i></i></span><span class="mtx">对着' + say + '吹灭它</span>';
-  S.chip = b;
-  b.addEventListener("pointerdown", function(e){ e.stopPropagation(); ac(); startMic(); });
-  b.addEventListener("pointerup", function(e){ e.stopPropagation(); });
-  if (!rdm()) b.animate([{opacity:0, transform:"translateY(14px) scale(.8)"}, {opacity:1, transform:"none"}], {duration:420, delay:150, easing:"cubic-bezier(.3,1.4,.5,1)", fill:"backwards"});
-}
-function hideMic(){ var b = S && S.chip; if (!b) return; S.chip = null; b.animate([{opacity:1}, {opacity:0, transform:"scale(.85)"}], {duration:240, fill:"forwards"}).onfinish = function(){ b.remove(); }; }
-function showTip(t){
-  if (!S || S.tip) return;
-  var W = L.W, H = L.H, p = el("p", "mic-tip", stage);
-  p.style.cssText += ";left:" + W * .5 + "px;bottom:" + H * .19 + "px;max-width:" + W * .82 + "px;font-size:" + Math.max(12, H * .038) + "px;padding:" + H * .02 + "px " + H * .042 + "px;text-align:center";
-  p.textContent = t; S.tip = p;
-  if (!rdm()) p.animate([{opacity:0, transform:"translate(-50%,10px)"}, {opacity:1, transform:"translate(-50%,0)"}], {duration:420, delay:1100, easing:"cubic-bezier(.3,1.3,.5,1)", fill:"backwards"});
-}
-function hideTip(){ var p = S && S.tip; if (!p) return; S.tip = null; if (p.parentNode) p.parentNode.removeChild(p); }
-function micFail(txt){
-  stopMic();
-  var b = S && S.chip; if (!b) return;
-  b.classList.remove("listen"); b.classList.add("fail"); b.querySelector(".mtx").textContent = txt || "麦克风没打开，点烛火也行";
-  later(function(){ if (S.chip !== b) return; S.chip = null; b.animate([{opacity:1}, {opacity:0, transform:"scale(.85)"}], {duration:300, fill:"forwards"}).onfinish = function(){ b.remove(); }; }, 2600);
-}
-function startMic(){
-  var b = S && S.chip; if (!b || S.mic) return;
-  var md = navigator.mediaDevices;
-  if (!md || !md.getUserMedia) { micFail("这个浏览器不支持麦克风，点烛火也行"); return; }
-  var me = S, m = {on:false}; S.mic = m;
-  md.getUserMedia({audio:{echoCancellation:false, noiseSuppression:false, autoGainControl:false}}).then(function(st){
-    if (me.dead || me.mic !== m) { try { st.getTracks().forEach(function(t){ t.stop(); }); } catch(e) {} return; }
-    var a = AC;
-    if (!a) { try { st.getTracks().forEach(function(t){ t.stop(); }); } catch(e) {} micFail(); return; }
-    try {
-      var src = a.createMediaStreamSource(st), an = a.createAnalyser(); an.fftSize = 2048; an.smoothingTimeConstant = .35; src.connect(an);
-      m.stream = st; m.src = src; m.an = an; m.buf = new Float32Array(an.fftSize); m.t0 = performance.now(); m.acc = 0; m.n = 0; m.base = 0; m.loud = 0; m.prev = 0; m.on = true;
-      b.classList.add("listen"); b.querySelector(".mtx").textContent = "对着" + (b.getAttribute("data-say") || "手机") + "吹一口气…";
-      if (!rdm()) b.animate([{transform:"none"}, {transform:"scale(1.07)"}, {transform:"none"}], {duration:320});
-      micLoop(m, me);
-    } catch(e) { try { st.getTracks().forEach(function(t){ t.stop(); }); } catch(e2) {} micFail(); }
-  }).catch(function(){ if (me.dead || me.mic !== m) return; micFail("没开麦克风，点烛火也行"); });
-}
-function micLoop(m, me){
-  if (me.dead || me.mic !== m || !m.on) return;
-  var b = m.buf, rms = 0, i; m.an.getFloatTimeDomainData(b);
-  for (i = 0; i < b.length; i += 2) rms += b[i] * b[i];
-  rms = Math.sqrt(rms / (b.length / 2));
-  var now = performance.now(), dt = Math.min(80, now - (m.prev || now)); m.prev = now;
-  if (now - m.t0 < 500) { m.acc += rms; m.n++; m.base = m.acc / m.n; }   /* 先听半秒环境底噪 */
-  var thr = Math.max(.02, m.base * 1.9 + .008);
-  if (now - m.t0 >= 500) {
-    if (rms > thr) m.loud += dt; else m.loud = Math.max(0, m.loud - dt * 1.2);
-    if (m.loud >= 140) { blowOut("mic"); return; }
-  }
-  var lv = Math.max(0, Math.min(1, (rms - m.base) / Math.max(.012, thr - m.base)));
-  if (me.chip) { var bars = me.chip.querySelectorAll(".mbars i"); for (i = 0; i < bars.length; i++) bars[i].style.transform = "scaleY(" + (.25 + .75 * Math.max(0, Math.min(1, lv * (i + 1) * .62))) + ")"; }
-  m.raf = requestAnimationFrame(function(){ micLoop(m, me); });
-}
-function stopMic(){
-  var m = S && S.mic; if (!m) return; S.mic = null; m.on = false;
-  try { cancelAnimationFrame(m.raf); } catch(e) {}
-  try { m.src && m.src.disconnect(); } catch(e) {}
-  try { if (m.stream) m.stream.getTracks().forEach(function(t){ t.stop(); }); } catch(e) {}
-}
-
 /* ===== 声音整体放大（后面要压音乐） ===== */
 var _COMP = null;
 function OUTN(a){ if (!_COMP) { _COMP = a.createDynamicsCompressor(); _COMP.threshold.value = -8; _COMP.ratio.value = 12; _COMP.attack.value = .002; _COMP.release.value = .15; _COMP.connect(a.destination); } return _COMP; }
@@ -1348,7 +1272,7 @@ function tabs(){
   document.getElementById("tip").textContent = TIPS[cur];
 }
 function reset(){
-  if (S) { S.dead = true; S.timers.forEach(clearTimeout); stopMic(); }
+  if (S) { S.dead = true; S.timers.forEach(clearTimeout); }
   stage.innerHTML = ""; stage.className = "stage"; stage.style.background = ""; measure(); S = {timers:[], phase:""};
   ({wrap:buildWrap, arrive:buildArrive, door:buildDoor, pick:buildPick, kids:buildKids, combo:buildCombo, cam:buildCam, cam2:buildCam2, cream:buildCream, cal:buildCal, gift:buildGift, head:buildHead, bill:buildBill, peek:buildPeek})[cur]();
 }
