@@ -294,7 +294,6 @@ html.play #fullx{display:none!important}
 .playstart .pmsg{margin:0;font-size:15px;color:#7a6a5a}
 .playstart .pgo{font-size:18px;padding:12px 28px;border-radius:999px}
 .card.share .warn{color:#b4432a}
-.shareask .row{display:flex;gap:8px;flex-wrap:wrap}
 .playstart .pbar{width:260px;max-width:70vw;height:6px;border-radius:9px;background:rgba(74,58,44,.15);overflow:hidden}
 .playstart .pbar[hidden]{display:none}
 .playstart .pbar i{display:block;height:100%;width:0;background:#c0573e;border-radius:9px;transition:width .3s}
@@ -2040,13 +2039,13 @@ function shareData(){
     return {id:sg.id, file:sg.file, tab:sg.tab || "", name:sg.name, h:sg.h || "", en:sg.en || "", wp:sg.wp || "", cfg:c}; }); }))
     .then(function(segs){ return {v:1, segs:segs}; });
 }
-/* 每台设备只能生成 1 次地址（保护免费的服务器额度）。记在单独的 key 里，清空配置也还在；以前生成过的（state.lastLink）也算 */
+/* 每次生成都是一个独立的新地址（旧的仍然可用）；同一台设备可以生成多次 */
 var SHARED_KEY = "bday_shared_v1";
 function sharedGet(){ try { var v = JSON.parse(localStorage.getItem(SHARED_KEY) || "null"); if (v && v.u) return v; } catch (e) {} return state.lastLink && state.lastLink.u ? state.lastLink : null; }
 function sharedSet(v){ try { localStorage.setItem(SHARED_KEY, JSON.stringify(v)); } catch (e) {} state.lastLink = v; saveState(); }
 function shareCard(panel){
   var box = h("div", {class:"card share"}), st = h("p", {class:"hint"}), out = h("div", {class:"sharebox", hidden:true});
-  var btn = h("button", {type:"button", class:"btn pri", text:"生成地址"}), ask = h("div", {class:"shareask", hidden:true});
+  var btn = h("button", {type:"button", class:"btn pri", text:"生成地址"});
   box.appendChild(h("h2", null, [h("span", {text:"生成地址，发给 TA"})]));
   box.appendChild(h("p", {class:"hint", text:"把现在配好的整个网站生成一个地址。TA 用手机打开就能从头看到尾，不会看到配置页面。"}));
   function showLink(u){ out.innerHTML = ""; out.hidden = false;
@@ -2055,26 +2054,17 @@ function shareCard(panel){
       if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(u).then(done, function(){ inp.select(); document.execCommand("copy"); done(); }); else { inp.select(); document.execCommand("copy"); done(); } }});
     out.appendChild(inp); out.appendChild(h("div", {class:"row"}, [cp, h("a", {class:"btn", href:u, target:"_blank", rel:"noopener", text:"打开看看", onclick:function(){ bdT("c_openlink"); }})]));
     out.appendChild(h("p", {class:"hint", text:"发到微信后，TA 直接点开就行；如果打不开或没有声音，让 TA 点右上角「···」选「在浏览器打开」。"})); }
+  box.appendChild(h("p", {class:"hint warn", text:"注意：每次生成都是一个新地址；改了内容要重新生成，旧地址不会跟着更新。生成前先点右上角「从头预览整站」检查一遍。地址 " + SHARE_DAYS + " 天后自动删除。"}));
+  box.appendChild(btn); box.appendChild(st); box.appendChild(out);
   var had = sharedGet();
-  if (had) {
-    /* 已经生成过：不再给生成按钮，只显示那个地址 */
-    var left = Math.ceil((had.t + SHARE_DAYS * 864e5 - Date.now()) / 864e5);
-    box.appendChild(st); box.appendChild(out); showLink(had.u);
-    st.textContent = left > 0 ? "这台设备已经生成过地址了（每台设备只能生成 1 次），还能用 " + left + " 天。" : "这台设备已经生成过地址了（每台设备只能生成 1 次），这个地址已经过期。";
-    panel.appendChild(box); return;
-  }
-  box.appendChild(h("p", {class:"hint warn", text:"注意：每台设备只能生成 1 次，生成后再改内容不会更新到地址里。生成前先点右上角「从头预览整站」检查一遍。地址 " + SHARE_DAYS + " 天后自动删除。"}));
-  var yes = h("button", {type:"button", class:"btn pri", text:"确认生成"}), no = h("button", {type:"button", class:"btn", text:"再检查一下"});
-  ask.appendChild(h("p", {class:"hint", text:"确定都检查好了吗？生成后这台设备就不能再生成了。"})); ask.appendChild(h("div", {class:"row"}, [yes, no]));
-  box.appendChild(btn); box.appendChild(ask); box.appendChild(st); box.appendChild(out);
-  btn.addEventListener("click", function(){ bdT("c_gen_click"); btn.hidden = true; ask.hidden = false; st.textContent = ""; });
-  no.addEventListener("click", function(){ bdT("c_gen_back"); ask.hidden = true; btn.hidden = false; });
-  yes.addEventListener("click", function(){ if (sharedGet()) return; bdT("c_gen_confirm"); yes.disabled = no.disabled = true; st.textContent = "正在打包照片和文字…";
+  if (had) { var left = Math.ceil((had.t + SHARE_DAYS * 864e5 - Date.now()) / 864e5); showLink(had.u);
+    st.textContent = left > 0 ? "上次生成的地址（还能用 " + left + " 天）。改了内容可以再生成一个新地址：" : "上次生成的地址已经过期了，再生成一个新地址吧。"; }
+  btn.addEventListener("click", function(){ bdT("c_gen_click"); btn.disabled = true; st.textContent = "正在打包照片和文字…";
     shareData().then(function(d){ var body = JSON.stringify(d); st.textContent = "正在上传（约 " + Math.max(1, Math.round(body.length / 1048576)) + " MB）…";
       return fetch(APIB + "?action=create", {method:"POST", headers:{"content-type":"application/json"}, body:body}); })
       .then(function(r){ return r.json().then(function(j){ if (!r.ok) throw new Error(j && j.error || r.status); return j; }); })
-      .then(function(j){ var u = location.origin + location.pathname.replace(/[^/]*$/, "") + "?s=" + j.id; sharedSet({u:u, t:Date.now()}); bdT("c_gen_ok"); genDone(); ask.hidden = true; showLink(u); st.textContent = "生成好了！把下面的地址发给 TA（" + SHARE_DAYS + " 天内有效）。"; })
-      .catch(function(e){ bdT("c_genfail_" + (/too_big/.test(String(e)) ? "big" : /fetch|network|load|net/i.test(String(e && e.message || e)) ? "net" : "other"), null, true); yes.disabled = no.disabled = false; st.textContent = /too_big/.test(String(e)) ? "照片太多太大了，删掉几张再试试。" : "没生成成功（" + (e && e.message || "网络问题") + "），等一下再点一次。"; }); });
+      .then(function(j){ var u = location.origin + location.pathname.replace(/[^/]*$/, "") + "?s=" + j.id; sharedSet({u:u, t:Date.now()}); bdT("c_gen_ok"); genDone(); btn.disabled = false; showLink(u); st.textContent = "生成好了！把下面的地址发给 TA（" + SHARE_DAYS + " 天内有效）。"; })
+      .catch(function(e){ bdT("c_genfail_" + (/too_big/.test(String(e)) ? "big" : /fetch|network|load|net/i.test(String(e && e.message || e)) ? "net" : "other"), null, true); btn.disabled = false; st.textContent = /too_big/.test(String(e)) ? "照片太多太大了，删掉几张再试试。" : "没生成成功（" + (e && e.message || "网络问题") + "），等一下再点一次。"; }); });
   panel.appendChild(box);
 }
 /* 只在最后一步、并且网址后面真的有上传服务（放在 Cloudflare 上）时才出现 */
