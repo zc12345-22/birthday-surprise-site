@@ -518,7 +518,8 @@ function saveVid(key, rec){
 }
 /* 选进来的视频不管什么格式都要能放：浏览器直接认得又不超过 1 分钟的，原样收下；
    其余的（HEVC / AVI / WMV / MKV… 或超过 1 分钟的）在浏览器里用内置 ffmpeg 转成 H.264 MP4，
-   只取前 1 分钟，不上传；转完先验证能播、时长对得上，才存进 IndexedDB */
+   只取前 1 分钟，转码只在本机进行；转完先验证能播、时长对得上，才存进 IndexedDB。
+   生成分享地址时，这些视频会随链接一起打包上传（见 shareCard / uploadShareVids） */
 var VID_MAX = 60, VID_MAXB = 400 * 1024 * 1024, FFP = null, VIDBUSY = false;
 function probeVid(blob, ms){
   return new Promise(function(res){
@@ -649,7 +650,7 @@ function storeVid(key, file, after){
       return thumbVid(r.blob, r.meta.dur).then(function(th){
         if (ended) return;
         var d = r.meta.dur;
-        var note = srcDur > VID_MAX + .4 ? "视频转好了（" + fmtDur(d) + "，原片 " + fmtDur(srcDur) + "，只留下前 1 分钟），只保存在这台设备上" : "视频转好了（" + fmtDur(d) + "），只保存在这台设备上";
+        var note = srcDur > VID_MAX + .4 ? "视频转好了（" + fmtDur(d) + "，原片 " + fmtDur(srcDur) + "，只留下前 1 分钟），生成地址时会一起打包上传" : "视频转好了（" + fmtDur(d) + "），生成地址时会一起打包上传";
         finish({kind:"vid", blob:r.blob, name:file.name || "视频", iw:r.meta.iw, ih:r.meta.ih, dur:d, thumb:th, conv:1}, note);
       });
     }, function(e){
@@ -666,7 +667,7 @@ function storeVid(key, file, after){
       if (!dur || dur <= VID_MAX + .4){
         return thumbVid(file, dur).then(function(th){
           if (ended) return;
-          finish({kind:"vid", blob:file, name:file.name || "视频", iw:meta.iw, ih:meta.ih, dur:dur, thumb:th}, "视频放好了" + (dur ? "（" + fmtDur(dur) + "）" : "") + "，只保存在这台设备上");
+          finish({kind:"vid", blob:file, name:file.name || "视频", iw:meta.iw, ih:meta.ih, dur:dur, thumb:th}, "视频放好了" + (dur ? "（" + fmtDur(dur) + "）" : "") + "，生成地址时会一起打包上传");
         });
       }
       convert(dur, 1);
@@ -773,6 +774,8 @@ function coverCfg(){ return Promise.resolve({photo:IMG.cover ? IMG.cover.out : n
 
 /* ============ 把配置交给模板 ============ */
 function out(key){ return IMG[key] ? IMG[key].out : null; }
+/* 视频不进分享 JSON：只带一个很小的标记（cfg.tv.tapes[i].vid）；生成链接时把视频原始字节单独上传（单条 ≤ 100MB），对方打开时再按需取回 */
+function vidInfo(key){ var r = IMG[key]; if (!r || r.kind !== "vid" || !r.blob) return undefined; return {size:r.blob.size, dur:Math.round((r.dur || 0) * 100) / 100, iw:r.iw || 0, ih:r.ih || 0, mime:r.blob.type || ""}; }
 function cfgFor(seg){
   var c = {_tab:seg.tab || ""};
   if (seg.id === "open") return coverCfg().then(function(v){ if (v) c.cover = v; return c; });
@@ -782,7 +785,7 @@ function cfgFor(seg){
   if (seg.id === "coupon") c.coupons = [0, 1, 2].map(function(i){ return {t:clean(state.coupons[i]) || DEF.coupons[i], d:"Happy Birthday", s:"寿星专属券 · 随时兑换", gold:i === 2}; });
   if (seg.id === "cake" && state.cakeMode === "custom") { c.cake = {}; Object.keys(state.cake).forEach(function(k){ if (state.cake[k]) c.cake[k] = clean(state.cake[k]); }); }
   if (seg.id === "letter") { var Lt = state.letter || {}; c.letter = {to:keepLines(Lt.to).trim(), body:keepLines(Lt.body).trim(), sign:keepLines(Lt.sign).trim()}; }
-  if (seg.id === "tv") { var Tt = state.tv || {}; c.tv = {tapes:[0, 1, 2, 3, 4].map(function(i){ var d = (Tt.tapes && Tt.tapes[i]) || {}; return {label:clean(d.label), date:clean(d.date), text:clean(d.text), back:clean(d.back), img:out("tv" + i)}; }), note:keepLines(Tt.note).trim(), today:clean(Tt.today), end:clean(Tt.end)}; }
+  if (seg.id === "tv") { var Tt = state.tv || {}; c.tv = {tapes:[0, 1, 2, 3, 4].map(function(i){ var d = (Tt.tapes && Tt.tapes[i]) || {}; return {label:clean(d.label), date:clean(d.date), text:clean(d.text), back:clean(d.back), img:out("tv" + i), vid:vidInfo("tv" + i)}; }), note:keepLines(Tt.note).trim(), today:clean(Tt.today), end:clean(Tt.end)}; }
   return Promise.resolve(c);
 }
 
@@ -1909,7 +1912,7 @@ var PANEL = {
     p.appendChild(field("落款", "信末的署名，显示在右下角。空着就用「爱你的我」。", text("f-ls", Lt.sign, 12, "爱你的我", function(v){ Lt.sign = v; }), 12));
   },
   tv:function(p){
-    p.appendChild(h("p", {class:"hint", text:"五盘回忆带，外加一盘空白带。每一盘可以放一张照片，或是一段视频：播放时画面会从电视里跃出来、在桌面上放大，轻点一下可以跳过。照片也可以先空着——电视里会显示一张手写卡片，以后随时回来补。带子上的名字和日期会印在录像带上，一句话会当字幕出现在画面下方。视频用手机、相机拍的任何格式都行（MP4 / MOV / HEVC / AVI / MKV / WMV 等）：浏览器直接能放的先试，放不了或超过 1 分钟的，会在本机自动转成能放的 MP4，不上传；转完会先检查时长和能不能播，再存进来。为了方便播放，视频最多保留 1 分钟，更长的只留下前 1 分钟。"}));
+    p.appendChild(h("p", {class:"hint", text:"五盘回忆带，外加一盘空白带。每一盘可以放一张照片，或是一段视频：播放时画面会从电视里跃出来、在桌面上放大，轻点一下可以跳过。照片也可以先空着——电视里会显示一张手写卡片，以后随时回来补。带子上的名字和日期会印在录像带上，一句话会当字幕出现在画面下方。视频用手机、相机拍的任何格式都行（MP4 / MOV / HEVC / AVI / MKV / WMV 等）：浏览器直接能放的先试，放不了或超过 1 分钟的，会在本机自动转成能放的 MP4（转码只在本机进行）；转完会先检查时长和能不能播，再存进来。为了方便播放，视频最多保留 1 分钟，更长的只留下前 1 分钟。生成地址时，放进去的照片和视频会一起打包上传，对方用手机打开链接也能看到；单个视频不能超过 100MB。"}));
     state.tv.tapes.forEach(function(tp, i){
       p.appendChild(h("div", {class:"sub"}, [h("h3", {text:"第 " + ["一", "二", "三", "四", "五"][i] + " 盘"}),
         h("div", {class:"row"}, [tvTile(i, redo), h("div", {class:"grow"}, [
@@ -1920,7 +1923,7 @@ var PANEL = {
         field("背面的留言", "点一下带子会翻到背面；这句话会手写在背面的标签上，最多 30 个字。空着就用默认的。", text("f-tvback" + i, tp.back, 30, DEF.tv.tapes[i].back, function(v){ tp.back = v; }), 30)
       ]));
     });
-    p.appendChild(h("p", {class:"hint", text:"五盘回忆带散放在电视左右两边：点一下，带子会翻到背面，背面的留言会放大给你看；再点一下才插进录像机。最后那盘「今」是压轴的，前面五盘没看完之前点它，会被轻轻拦下。视频只保存在这台设备的浏览器里（不会上传），分享给别人时，发布前需要另行打包；照片则不受影响。第三盘（旅行）没放照片时，会展开一张手写卡片。"}));
+    p.appendChild(h("p", {class:"hint", text:"五盘回忆带散放在电视左右两边：点一下，带子会翻到背面，背面的留言会放大给你看；再点一下才插进录像机。最后那盘「今」是压轴的，前面五盘没看完之前点它，会被轻轻拦下。照片和视频都会在生成地址时一起打包进链接（单个视频不超过 100MB），对方打开链接也能看到；链接 30 天后自动删除。第三盘（旅行）没放照片或视频时，会展开一张手写卡片。"}));
     p.appendChild(field("带子里的手写留言", "第三盘（旅行）没放照片时，卡片上的手写留言。空着就用默认的。", text("f-tvnote", state.tv.note, 60, DEF.tv.note, function(v){ state.tv.note = v; }, true), 60));
     p.appendChild(field("「录今天」里的一句话", "最后那盘空白带录下的今天；日期会自动用当天的日期。", text("f-tvtoday", state.tv.today, 46, DEF.tv.today, function(v){ state.tv.today = v; }, true), 46));
     p.appendChild(field("结尾的一句话", "录完退带后，留在蓝色画面上的一行小字。最多 16 个字。", text("f-tvend", state.tv.end, 16, DEF.tv.end, function(v){ state.tv.end = v; }), 16));
@@ -2025,7 +2028,7 @@ bgm.addEventListener("ended", function(){ if (onFull) return; if (FULL) toFull(H
 FIRST.then(function(){ return new Promise(function(r){ setTimeout(r, 600); }); }).then(function(){ return fetchRetry("bgm.mp3?v=2", null, 4); }).then(function(r){ if (!r.ok) throw new Error("bgm"); return r.blob(); }).then(function(b){ FULL = URL.createObjectURL(b); if (bgm.paused && !onFull && bgm.currentTime < .1) toFull(null); }).catch(function(){});
 
 /* ==== 生成链接 BEGIN（小红书小工具版打包时会整段去掉：小工具不能联网） ====
-   网页版放在周周的 Cloudflare 上：最后一步「生成链接」把每一关算好的配置（含压缩后的照片）上传，得到 /?s=随机码 的链接，60 天后自动删除。
+   网页版放在周周的 Cloudflare 上：最后一步「生成链接」把每一关算好的配置（含压缩后的照片）上传，得到 /?s=随机码 的链接；视频不进 JSON，拿到 id 后再把原始字节单独上传（单个 ≤ 100MB），30 天后自动删除。
    对方打开链接 = 同一个页面的「播放模式」：不显示配置界面，点一下开始，全屏从头放到尾。 */
 var SHARE_DAYS = 30, PLAYID = (function(){ var m = /[?&]s=([A-Za-z0-9]{6,16})/.exec(location.search); return m ? m[1] : null; })();
 var APIB = window.BDAY_API || "functions/v1/app";
@@ -2044,11 +2047,38 @@ function shareData(){
 var SHARED_KEY = "bday_shared_v1";
 function sharedGet(){ try { var v = JSON.parse(localStorage.getItem(SHARED_KEY) || "null"); if (v && v.u) return v; } catch (e) {} return state.lastLink && state.lastLink.u ? state.lastLink : null; }
 function sharedSet(v){ try { localStorage.setItem(SHARED_KEY, JSON.stringify(v)); } catch (e) {} state.lastLink = v; saveState(); }
+/* 视频不进分享 JSON（cfg 里只带一个很小的 vid 标记）：create 拿到 id 之后，把每一盘视频的原始字节 POST 上去（单条 ≤ 100MB），对方打开时再按需取回 */
+function shareVidList(d){ var list = [];
+  ((d && d.segs) || []).forEach(function(sg){
+    var tp = sg.cfg && sg.cfg.tv && sg.cfg.tv.tapes; if (!tp || !tp.forEach) return;
+    tp.forEach(function(t, i){ if (!t || !t.vid) return; var r = IMG["tv" + i]; if (r && r.kind === "vid" && r.blob) list.push({key:"tv" + i, name:t.label || "", blob:r.blob}); });
+  });
+  return list; }
+function uploadVid(id, it, tries){
+  return fetch(APIB + "?action=vid&id=" + encodeURIComponent(id) + "&key=" + it.key, {method:"POST", headers:{"content-type":"application/octet-stream"}, body:it.blob}).then(function(r){
+    if (r.ok) return;
+    return r.json().then(function(j){ return j || {}; }, function(){ return {}; }).then(function(j){
+      var ec = j.error || r.status;
+      if (r.status === 409 || ec === "exists") return;   /* 上一次其实已经传上去了，只是回执丢了 */
+      if (r.status === 413 || ec === "too_big") throw new Error("vid_big");
+      if (tries > 0 && (r.status >= 500 || r.status === 429 || r.status === 408)) return uploadVid(id, it, tries - 1);
+      throw new Error("vid_err:" + ec);
+    });
+  }, function(){ if (tries > 0) return uploadVid(id, it, tries - 1); throw new Error("vid_err:net"); });
+}
+function uploadShareVids(id, d, onProg){
+  var list = shareVidList(d), i = 0;
+  function step(){ if (i >= list.length) return Promise.resolve();
+    var it = list[i], n = ++i;
+    onProg("正在上传视频 " + n + "/" + list.length + "（约 " + Math.max(1, Math.round(it.blob.size / 1048576)) + " MB），先别关页面…");
+    return uploadVid(id, it, 1).then(step); }
+  return step();
+}
 function shareCard(panel){
   var box = h("div", {class:"card share"}), st = h("p", {class:"hint"}), out = h("div", {class:"sharebox", hidden:true});
   var btn = h("button", {type:"button", class:"btn pri", text:"生成地址"});
   box.appendChild(h("h2", null, [h("span", {text:"生成地址，发给 TA"})]));
-  box.appendChild(h("p", {class:"hint", text:"把现在配好的整个网站生成一个地址。TA 用手机打开就能从头看到尾，不会看到配置页面。"}));
+  box.appendChild(h("p", {class:"hint", text:"把现在配好的整个网站生成一个地址。TA 用手机打开就能从头看到尾，不会看到配置页面。照片和视频会一起打包进链接（单个视频不超过 100MB）。"}));
   function showLink(u){ out.innerHTML = ""; out.hidden = false;
     var inp = h("input", {type:"text", readonly:true, value:u, "aria-label":"地址"}); inp.addEventListener("focus", function(){ inp.select(); });
     var cp = h("button", {type:"button", class:"btn", text:"复制地址", onclick:function(){ bdT("c_copy"); var done = function(){ cp.textContent = "已复制 ✓"; setTimeout(function(){ cp.textContent = "复制地址"; }, 1600); };
@@ -2061,11 +2091,15 @@ function shareCard(panel){
   if (had) { var left = Math.ceil((had.t + SHARE_DAYS * 864e5 - Date.now()) / 864e5); showLink(had.u);
     st.textContent = left > 0 ? "上次生成的地址（还能用 " + left + " 天）。改了内容可以再生成一个新地址：" : "上次生成的地址已经过期了，再生成一个新地址吧。"; }
   btn.addEventListener("click", function(){ bdT("c_gen_click"); btn.disabled = true; st.textContent = "正在打包照片和文字…";
-    shareData().then(function(d){ var body = JSON.stringify(d); st.textContent = "正在上传（约 " + Math.max(1, Math.round(body.length / 1048576)) + " MB）…";
+    var D = null;
+    shareData().then(function(d){ D = d; var body = JSON.stringify(d); st.textContent = "正在上传文字和照片（约 " + Math.max(1, Math.round(body.length / 1048576)) + " MB）…";
       return fetch(APIB + "?action=create", {method:"POST", headers:{"content-type":"application/json"}, body:body}); })
       .then(function(r){ return r.json().then(function(j){ if (!r.ok) throw new Error(j && j.error || r.status); return j; }); })
+      .then(function(j){ return uploadShareVids(j.id, D, function(msg){ st.textContent = msg; }).then(function(){ return j; }); })
       .then(function(j){ var u = location.origin + location.pathname.replace(/[^/]*$/, "") + "?s=" + j.id; sharedSet({u:u, t:Date.now()}); bdT("c_gen_ok"); genDone(); btn.disabled = false; showLink(u); st.textContent = "生成好了！把下面的地址发给 TA（" + SHARE_DAYS + " 天内有效）。"; })
-      .catch(function(e){ bdT("c_genfail_" + (/too_big/.test(String(e)) ? "big" : /fetch|network|load|net/i.test(String(e && e.message || e)) ? "net" : "other"), null, true); btn.disabled = false; st.textContent = /too_big/.test(String(e)) ? "照片太多太大了，删掉几张再试试。" : "没生成成功（" + (e && e.message || "网络问题") + "），等一下再点一次。"; }); });
+      .catch(function(e){ var m = String(e && e.message || e), kind = /too_big/.test(m) ? "big" : /^vid_/.test(m) ? "vid" : /fetch|network|load|net/i.test(m) ? "net" : "other";
+        bdT("c_genfail_" + kind, null, true); btn.disabled = false;
+        st.textContent = kind === "big" ? "照片太多太大了，删掉几张再试试。" : /^vid_big/.test(m) ? "视频太大了：单个视频最大 100MB，换个小一点的视频再生成。" : /^vid_err:/.test(m) ? "视频没传上去（" + (m === "vid_err:net" ? "网络不稳" : m.replace(/^vid_err:/, "")) + "），检查一下网络再点一次。" : "没生成成功（" + (e && e.message || "网络问题") + "），等一下再点一次。"; }); });
   panel.appendChild(box);
 }
 /* 只在最后一步、并且网址后面真的有上传服务（放在 Cloudflare 上）时才出现 */
@@ -2118,7 +2152,8 @@ if (PLAYID) (function(){
     cfgFor = function(sg){ return Promise.resolve(sg.cfg || {_tab:sg.tab || ""}); };
     /* 关卡里的图片偶尔下载失败（网不稳）：隔一会儿自动重新下载，最多 3 次 */
     var IMGRETRY = '<script>document.addEventListener("error",function(e){var t=e.target;if(!t||t.tagName!=="IMG"||!t.src||/^data:/.test(t.src))return;var n=+(t.getAttribute("data-rt")||0);if(n>=3)return;t.setAttribute("data-rt",n+1);setTimeout(function(){var s=t.src;t.src="";t.src=s;},1500*(n+1));},true);<\/script>';
-    pageFor = function(sg, pre){ return tpl(sg.file).then(function(t){ var c = JSON.parse(JSON.stringify(sg.cfg || {})); if (pre) c._pre = 1; var json = JSON.stringify(c).replace(/</g, "\\u003c"); return t.replace("<!--CFG-->", function(){ return IMGRETRY + CLEAN + "<script>window.CFG=" + json + "<\/script>"; }); }); };
+    var SHAREJS = JSON.stringify({api: APIB, id: PLAYID}).replace(/</g, "\\u003c");
+    pageFor = function(sg, pre){ return tpl(sg.file).then(function(t){ var c = JSON.parse(JSON.stringify(sg.cfg || {})); if (pre) c._pre = 1; var json = JSON.stringify(c).replace(/</g, "\\u003c"); return t.replace("<!--CFG-->", function(){ return IMGRETRY + CLEAN + "<script>window.SHARE=" + SHAREJS + "<\/script><script>window.CFG=" + json + "<\/script>"; }); }); };
     return MAN;
   }).then(function(man){
     var startI = RESUME ? RESUME.i : 0, seq = list.slice(startI).concat(list.slice(0, startI)), first = seq.slice(0, 2), rest = seq.slice(2);

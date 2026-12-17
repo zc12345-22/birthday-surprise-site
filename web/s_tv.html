@@ -590,13 +590,17 @@ var D = {
 var CT = (CFG.tv && CFG.tv.tapes) || [];
 var T = D.tapes.map(function(d, i){
   var c = CT[i] || {};
-  return { label: c.label || d.label, date: c.date || d.date, text: c.text || d.text, back: c.back || d.back, img: c.img || null };
+  return { label: c.label || d.label, date: c.date || d.date, text: c.text || d.text, back: c.back || d.back, img: c.img || null,
+    vm: (c.vid && typeof c.vid === "object" && c.vid.size > 0) ? c.vid : null };
 });
 var NOTE = (CFG.tv && CFG.tv.note) || D.note;
 /* 第三盘（旅行）里夹着的手写留言，随画面一起展开 */
 T[2].note = NOTE;
 var TODAY = (CFG.tv && CFG.tv.today) || D.today;
 var END = (CFG.tv && CFG.tv.end) || D.end;
+/* 分享链接的播放模式才会注入 window.SHARE（{api, id}）：带视频的分享，视频字节在生成地址时单独上传，
+   cfg 里只留 vid 标记（T[i].vm）；本机没有这段视频时按标记从链接里取回（见 remoteVid） */
+var SH = (window.SHARE && typeof window.SHARE.api === "string" && typeof window.SHARE.id === "string" && window.SHARE.id) ? window.SHARE : null;
 
 /* ---------- 声音：都很轻，走页面共享的低音量通道 ---------- */
 var AC = null;
@@ -991,6 +995,7 @@ function tapeTap(i){
     PH = "load"; bump(); hint("");
     /* 第二下点击时就开始解码音轨，等飞进仓门再起播基本已就绪，声音和画面几乎同步 */
     if (T[i] && T[i].vid && T[i].vid.blob) vDecode(i, function(){});
+    else if (needRemote(i)) remoteVid(i);   /* 链接里带的视频：趁带子飞进仓门的这几百毫秒先开始下载 */
     flyIn(i, true);
     return;
   }
@@ -1111,7 +1116,8 @@ function insertDone(i){
   later(function(){ U.vslot.classList.remove("flash"); }, 620);
   whirrOn(); later(whirrOff, 560);
   U.vled.classList.add("on");
-  if (i === TODAY_I) readyToday(); else playTape(i);
+  if (i === TODAY_I) readyToday();
+  else waitVid(i, function(){ playTape(i); });
 }
 
 /* ---------- 从电视里跃出来的大画面 ---------- */
@@ -1364,6 +1370,7 @@ function playTape(i){
     /* 放在 expandProj 之后：预解码命中时 vDecode 回调是同步的，要等 PJ.open 置真 */
     startVidAB(i);
   } else {
+    if (d.vmiss) hint("这盘视频没取回来，先看看这一盘");
     expandProj(i, function(){
       seq(9200, function(){ if (PH === "play" && curTape === i) endTape(i); });
     });
@@ -1692,6 +1699,53 @@ function loadVids(done){
       })();
     };
   } catch(e){ clearTimeout(cap); fin(); }
+}
+
+/* ---------- 链接里带的视频：cfg 只有 vid 标记，字节在分享接口（?action=vid）里按分片存，播放时取回拼成一个 Blob ---------- */
+var RV = {};
+function tvFetch(url, ms){
+  var ac = typeof AbortController !== "undefined" ? new AbortController() : null;
+  var t = ac ? setTimeout(function(){ try { ac.abort(); } catch(e) {} }, ms) : 0;
+  return fetch(url, ac ? {signal: ac.signal} : {}).then(function(r){ clearTimeout(t); return r; }, function(e){ clearTimeout(t); throw e; });
+}
+/* 本机 IndexedDB 里的视频和链接里的标记是同一段（字节数一致）就直接用本机的，省一次下载；否则算「缺」 */
+function localMatches(i){ var d = T[i], v = d && d.vid; return !!(v && v.blob && d.vm && v.blob.size === d.vm.size); }
+function needRemote(i){ return !!(T[i] && T[i].vm && SH && !localMatches(i)); }
+function remoteVid(i){
+  var d = T[i], m = d && d.vm;
+  if (!m || !SH) return Promise.resolve(null);
+  if (RV[i]) return RV[i];
+  var base = SH.api + "?action=vid&id=" + encodeURIComponent(SH.id) + "&key=tv" + i;
+  function grabPart(k){
+    return tvFetch(base + "&i=" + k, 60000).then(function(r){ if (!r.ok) throw new Error("part " + r.status); return r.arrayBuffer(); });
+  }
+  var p = tvFetch(base, 20000).then(function(r){ if (!r.ok) throw new Error("meta " + r.status); return r.json(); }).then(function(man){
+    if (!man || !(man.n >= 1) || man.n > 16) throw new Error("man");
+    var parts = [], k = 0;
+    function next(){ if (k >= man.n) return parts; return grabPart(k++).then(function(ab){ parts.push(ab); return next(); }); }
+    return next();
+  }).then(function(parts){
+    var blob = new Blob(parts, {type: m.mime || ""});
+    var v = { url: URL.createObjectURL(blob), blob: blob, iw: m.iw || 0, ih: m.ih || 0, dur: m.dur || 0 };
+    d.vid = v; VID[i] = v;
+    return v;
+  }).catch(function(){ delete RV[i]; return null; });
+  RV[i] = p;
+  return p;
+}
+/* 插进录像机后：这盘带子在链接里标了视频、本机又没有，就等它下载好再起播（最多等 30 秒），
+   等不到或下载失败先按已有内容（照片 / 手写卡片）放，不让人干等 */
+function waitVid(i, cb){
+  var d = T[i];
+  if (!needRemote(i)){ cb(); return; }
+  var done = 0, fin = function(){ if (done) return; done = 1; cb(); };
+  hint("正在从链接里取出这盘视频…");
+  later(function(){ if (!done && PH === "load"){ d.vmiss = 1; fin(); } }, 30000);
+  remoteVid(i).then(function(v){
+    if (v){ d.vid = v; delete d.vmiss; if (!done) vDecode(i, function(){}); }
+    else if (!done) d.vmiss = 1;
+    fin();
+  }, function(){ if (!done) d.vmiss = 1; fin(); });
 }
 
 /* ---------- 开场与启动 ---------- */
