@@ -1785,7 +1785,7 @@ function tvVidFetch(i, m){
     return tvFetch(base + "&i=" + k, 60000).then(function(r){ if (!r.ok) throw new Error("part " + r.status); return r.arrayBuffer(); });
   }
   return tvFetch(base, 20000).then(function(r){ if (!r.ok) throw new Error("meta " + r.status); return r.json(); }).then(function(man){
-    if (!man || !(man.n >= 1) || man.n > 16) throw new Error("man");
+    if (!man || !(man.n >= 1) || man.n > 999) throw new Error("man");
     var parts = [], k = 0;
     function next(){ if (k >= man.n) return parts; return grabPart(k++).then(function(ab){ parts.push(ab); return next(); }); }
     return next();

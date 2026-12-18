@@ -520,7 +520,7 @@ function saveVid(key, rec){
    其余的（HEVC / AVI / WMV / MKV… 或超过 1 分钟的）在浏览器里用内置 ffmpeg 转成 H.264 MP4，
    只取前 1 分钟，转码只在本机进行；转完先验证能播、时长对得上，才存进 IndexedDB。
    生成分享地址时，这些视频会随链接一起打包上传（见 shareCard / uploadShareVids） */
-var VID_MAX = 60, VID_MAXB = 400 * 1024 * 1024, FFP = null, VIDBUSY = false;
+var VID_MAX = 60, VID_MAXB = 900 * 1024 * 1024, FFP = null, VIDBUSY = false;
 function probeVid(blob, ms){
   return new Promise(function(res){
     var url = URL.createObjectURL(blob), v = document.createElement("video"), done = 0, t = 0;
@@ -604,7 +604,7 @@ function ffVid(file, mode, onPct){
 function storeVid(key, file, after){
   if (!file || !file.size) { toast("这个视频文件是空的，换一个试试"); return; }
   if (VIDBUSY) { toast("上一个视频还在处理，等它好了再选下一个"); return; }
-  if (file.size > VID_MAXB) { toast("这个视频超过 400MB 了，先在手机里剪短一点再放进来吧"); return; }
+  if (file.size > VID_MAXB) { toast("这个视频超过 900MB 了，先在手机里剪短一点再放进来吧"); return; }
   VIDBUSY = true;
   var ended = 0, tick = 0, msg = "";
   function say(t){ msg = t; toast(t); }
@@ -774,7 +774,7 @@ function coverCfg(){ return Promise.resolve({photo:IMG.cover ? IMG.cover.out : n
 
 /* ============ 把配置交给模板 ============ */
 function out(key){ return IMG[key] ? IMG[key].out : null; }
-/* 视频不进分享 JSON：只带一个很小的标记（cfg.tv.tapes[i].vid）；生成链接时把视频原始字节单独上传（单条 ≤ 100MB），对方打开时再按需取回 */
+/* 视频不进分享 JSON：只带一个很小的标记（cfg.tv.tapes[i].vid）；生成链接时把视频原始字节单独上传（单条 ≤ 900MB），对方打开时再按需取回 */
 function vidInfo(key){ var r = IMG[key]; if (!r || r.kind !== "vid" || !r.blob) return undefined; return {size:r.blob.size, dur:Math.round((r.dur || 0) * 100) / 100, iw:r.iw || 0, ih:r.ih || 0, mime:r.blob.type || ""}; }
 function cfgFor(seg){
   var c = {_tab:seg.tab || ""};
@@ -1912,7 +1912,7 @@ var PANEL = {
     p.appendChild(field("落款", "信末的署名，显示在右下角。空着就用「爱你的我」。", text("f-ls", Lt.sign, 12, "爱你的我", function(v){ Lt.sign = v; }), 12));
   },
   tv:function(p){
-    p.appendChild(h("p", {class:"hint", text:"五盘回忆带，外加一盘空白带。每一盘可以放一张照片，或是一段视频：播放时画面会从电视里跃出来、在桌面上放大，轻点一下可以跳过。照片也可以先空着——电视里会显示一张手写卡片，以后随时回来补。带子上的名字和日期会印在录像带上，一句话会当字幕出现在画面下方。视频用手机、相机拍的任何格式都行（MP4 / MOV / HEVC / AVI / MKV / WMV 等）：浏览器直接能放的先试，放不了或超过 1 分钟的，会在本机自动转成能放的 MP4（转码只在本机进行）；转完会先检查时长和能不能播，再存进来。为了方便播放，视频最多保留 1 分钟，更长的只留下前 1 分钟。生成地址时，放进去的照片和视频会一起打包上传，对方用手机打开链接也能看到；单个视频不能超过 100MB。"}));
+    p.appendChild(h("p", {class:"hint", text:"五盘回忆带，外加一盘空白带。每一盘可以放一张照片，或是一段视频：播放时画面会从电视里跃出来、在桌面上放大，轻点一下可以跳过。照片也可以先空着——电视里会显示一张手写卡片，以后随时回来补。带子上的名字和日期会印在录像带上，一句话会当字幕出现在画面下方。视频用手机、相机拍的任何格式都行（MP4 / MOV / HEVC / AVI / MKV / WMV 等）：浏览器直接能放的先试，放不了或超过 1 分钟的，会在本机自动转成能放的 MP4（转码只在本机进行）；转完会先检查时长和能不能播，再存进来。为了方便播放，视频最多保留 1 分钟，更长的只留下前 1 分钟。生成地址时，放进去的照片和视频会一起打包上传，对方用手机打开链接也能看到；单个视频不能超过 900MB。"}));
     state.tv.tapes.forEach(function(tp, i){
       p.appendChild(h("div", {class:"sub"}, [h("h3", {text:"第 " + ["一", "二", "三", "四", "五"][i] + " 盘"}),
         h("div", {class:"row"}, [tvTile(i, redo), h("div", {class:"grow"}, [
@@ -1923,7 +1923,7 @@ var PANEL = {
         field("背面的留言", "点一下带子会翻到背面；这句话会手写在背面的标签上，最多 30 个字。空着就用默认的。", text("f-tvback" + i, tp.back, 30, DEF.tv.tapes[i].back, function(v){ tp.back = v; }), 30)
       ]));
     });
-    p.appendChild(h("p", {class:"hint", text:"五盘回忆带散放在电视左右两边：点一下，带子会翻到背面，背面的留言会放大给你看；再点一下才插进录像机。最后那盘「今」是压轴的，前面五盘没看完之前点它，会被轻轻拦下。照片和视频都会在生成地址时一起打包进链接（单个视频不超过 100MB），对方打开链接也能看到；链接 30 天后自动删除。第三盘（旅行）没放照片或视频时，会展开一张手写卡片。"}));
+    p.appendChild(h("p", {class:"hint", text:"五盘回忆带散放在电视左右两边：点一下，带子会翻到背面，背面的留言会放大给你看；再点一下才插进录像机。最后那盘「今」是压轴的，前面五盘没看完之前点它，会被轻轻拦下。照片和视频都会在生成地址时一起打包进链接（单个视频不超过 900MB），对方打开链接也能看到；链接 30 天后自动删除。第三盘（旅行）没放照片或视频时，会展开一张手写卡片。"}));
     p.appendChild(field("带子里的手写留言", "第三盘（旅行）没放照片时，卡片上的手写留言。空着就用默认的。", text("f-tvnote", state.tv.note, 60, DEF.tv.note, function(v){ state.tv.note = v; }, true), 60));
     p.appendChild(field("「录今天」里的一句话", "最后那盘空白带录下的今天；日期会自动用当天的日期。", text("f-tvtoday", state.tv.today, 46, DEF.tv.today, function(v){ state.tv.today = v; }, true), 46));
     p.appendChild(field("结尾的一句话", "录完退带后，留在蓝色画面上的一行小字。最多 16 个字。", text("f-tvend", state.tv.end, 16, DEF.tv.end, function(v){ state.tv.end = v; }), 16));
@@ -2028,7 +2028,7 @@ bgm.addEventListener("ended", function(){ if (onFull) return; if (FULL) toFull(H
 FIRST.then(function(){ return new Promise(function(r){ setTimeout(r, 600); }); }).then(function(){ return fetchRetry("bgm.mp3?v=2", null, 4); }).then(function(r){ if (!r.ok) throw new Error("bgm"); return r.blob(); }).then(function(b){ FULL = URL.createObjectURL(b); if (bgm.paused && !onFull && bgm.currentTime < .1) toFull(null); }).catch(function(){});
 
 /* ==== 生成链接 BEGIN（小红书小工具版打包时会整段去掉：小工具不能联网） ====
-   网页版放在周周的 Cloudflare 上：最后一步「生成链接」把每一关算好的配置（含压缩后的照片）上传，得到 /?s=随机码 的链接；视频不进 JSON，拿到 id 后再把原始字节单独上传（单个 ≤ 100MB），30 天后自动删除。
+   网页版放在周周的 Cloudflare 上：最后一步「生成链接」把每一关算好的配置（含压缩后的照片）上传，得到 /?s=随机码 的链接；视频不进 JSON，拿到 id 后再把原始字节单独上传（单个 ≤ 900MB），30 天后自动删除。
    对方打开链接 = 同一个页面的「播放模式」：不显示配置界面，点一下开始，全屏从头放到尾。 */
 var SHARE_DAYS = 30, PLAYID = (function(){ var m = /[?&]s=([A-Za-z0-9]{6,16})/.exec(location.search); return m ? m[1] : null; })();
 var APIB = window.BDAY_API || "functions/v1/app";
@@ -2047,7 +2047,7 @@ function shareData(){
 var SHARED_KEY = "bday_shared_v1";
 function sharedGet(){ try { var v = JSON.parse(localStorage.getItem(SHARED_KEY) || "null"); if (v && v.u) return v; } catch (e) {} return state.lastLink && state.lastLink.u ? state.lastLink : null; }
 function sharedSet(v){ try { localStorage.setItem(SHARED_KEY, JSON.stringify(v)); } catch (e) {} state.lastLink = v; saveState(); }
-/* 视频不进分享 JSON（cfg 里只带一个很小的 vid 标记）：create 拿到 id 之后，把每一盘视频的原始字节 POST 上去（单条 ≤ 100MB），对方打开时再按需取回 */
+/* 视频不进分享 JSON（cfg 里只带一个很小的 vid 标记）：create 拿到 id 之后，把每一盘视频的原始字节 POST 上去（单条 ≤ 900MB），对方打开时再按需取回 */
 function shareVidList(d){ var list = [];
   ((d && d.segs) || []).forEach(function(sg){
     var tp = sg.cfg && sg.cfg.tv && sg.cfg.tv.tapes; if (!tp || !tp.forEach) return;
@@ -2078,7 +2078,7 @@ function shareCard(panel){
   var box = h("div", {class:"card share"}), st = h("p", {class:"hint"}), out = h("div", {class:"sharebox", hidden:true});
   var btn = h("button", {type:"button", class:"btn pri", text:"生成地址"});
   box.appendChild(h("h2", null, [h("span", {text:"生成地址，发给 TA"})]));
-  box.appendChild(h("p", {class:"hint", text:"把现在配好的整个网站生成一个地址。TA 用手机打开就能从头看到尾，不会看到配置页面。照片和视频会一起打包进链接（单个视频不超过 100MB）。"}));
+  box.appendChild(h("p", {class:"hint", text:"把现在配好的整个网站生成一个地址。TA 用手机打开就能从头看到尾，不会看到配置页面。照片和视频会一起打包进链接（单个视频不超过 900MB）。"}));
   function showLink(u){ out.innerHTML = ""; out.hidden = false;
     var inp = h("input", {type:"text", readonly:true, value:u, "aria-label":"地址"}); inp.addEventListener("focus", function(){ inp.select(); });
     var cp = h("button", {type:"button", class:"btn", text:"复制地址", onclick:function(){ bdT("c_copy"); var done = function(){ cp.textContent = "已复制 ✓"; setTimeout(function(){ cp.textContent = "复制地址"; }, 1600); };
@@ -2099,7 +2099,7 @@ function shareCard(panel){
       .then(function(j){ var u = location.origin + location.pathname.replace(/[^/]*$/, "") + "?s=" + j.id; sharedSet({u:u, t:Date.now()}); bdT("c_gen_ok"); genDone(); btn.disabled = false; showLink(u); st.textContent = "生成好了！把下面的地址发给 TA（" + SHARE_DAYS + " 天内有效）。"; })
       .catch(function(e){ var m = String(e && e.message || e), kind = /too_big/.test(m) ? "big" : /^vid_/.test(m) ? "vid" : /fetch|network|load|net/i.test(m) ? "net" : "other";
         bdT("c_genfail_" + kind, null, true); btn.disabled = false;
-        st.textContent = kind === "big" ? "照片太多太大了，删掉几张再试试。" : /^vid_big/.test(m) ? "视频太大了：单个视频最大 100MB，换个小一点的视频再生成。" : /^vid_err:/.test(m) ? "视频没传上去（" + (m === "vid_err:net" ? "网络不稳" : m.replace(/^vid_err:/, "")) + "），检查一下网络再点一次。" : "没生成成功（" + (e && e.message || "网络问题") + "），等一下再点一次。"; }); });
+        st.textContent = kind === "big" ? "照片太多太大了，删掉几张再试试。" : /^vid_big/.test(m) ? "视频太大了：单个视频最大 900MB，换个小一点的视频再生成。" : /^vid_err:/.test(m) ? "视频没传上去（" + (m === "vid_err:net" ? "网络不稳" : m.replace(/^vid_err:/, "")) + "），检查一下网络再点一次。" : "没生成成功（" + (e && e.message || "网络问题") + "），等一下再点一次。"; }); });
   panel.appendChild(box);
 }
 /* 只在最后一步、并且网址后面真的有上传服务（放在 Cloudflare 上）时才出现 */
@@ -2168,7 +2168,7 @@ if (PLAYID) (function(){
     var p = localVid(key, m.size).then(function(loc){
       if (loc) return null;
       return fetchRetry(url, {cache:"no-store"}).then(function(r){ return r.ok ? r.json() : null; }).then(function(man){
-        if (!man || !(man.n >= 1) || man.n > 16) return null;
+        if (!man || !(man.n >= 1) || man.n > 999) return null;
         var parts = [], k = 0;
         function next(){
           if (k >= man.n) return parts;
