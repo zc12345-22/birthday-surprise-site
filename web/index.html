@@ -2139,9 +2139,60 @@ if (PLAYID) (function(){
   function filesFor(man, segs){ var out = [], seen = {}; segs.forEach(function(sg){ (man[sg.id] || []).forEach(function(u){ if (!seen[u]) { seen[u] = 1; out.push(u); } }); }); return out; }
   function pool(jobs, k, onOne){ return new Promise(function(done){ var i = 0, act = 0, left = jobs.length; if (!left) return done();
     function next(){ while (act < k && i < jobs.length) { var job = jobs[i++]; act++; job().then(null, function(){}).then(function(){ act--; left--; if (onOne) onOne(); if (!left) done(); else next(); }); } } next(); }); }
+  /* 打包在链接里的视频（cfg.tv.tapes[i].vid 标记）：封面一出来就在后台按顺序把每段视频按分片取回、拼成 Blob 放进 window.__vidPre；
+     进电视那关时场景（iframe）直接从 parent.__vidPre 拿现成的，不用再等下载。取不到的（旧链接/出错）留空，场景自己再试或走回退 */
+  var vidPre = window.__vidPre = { id: PLAYID, map: {}, get: function(key){ return this.map[key] || null; } };
+  /* 本机（控制台）里已经有同一段视频（字节数一致）就不下载了，进电视那关直接用本机的 */
+  function localVid(key, size){
+    return new Promise(function(res){
+      var done = 0, fin = function(v){ if (!done) { done = 1; res(v); } };
+      try {
+        var rq = indexedDB.open("bdaykit", 1);
+        rq.onupgradeneeded = function(){ try { rq.result.createObjectStore("img"); } catch(e) {} };
+        rq.onerror = function(){ fin(false); };
+        rq.onsuccess = function(){
+          var db = rq.result;
+          try {
+            var g = db.transaction("img").objectStore("img").get(key);
+            g.onsuccess = function(){ var r = g.result; try { db.close(); } catch(e) {} fin(!!(r && r.kind === "vid" && r.blob && r.blob.size === size)); };
+            g.onerror = function(){ try { db.close(); } catch(e) {} fin(false); };
+          } catch(e){ try { db.close(); } catch(x) {} fin(false); }
+        };
+        setTimeout(function(){ fin(false); }, 1500);
+      } catch(e){ res(false); }
+    });
+  }
+  function preVid(key, m){
+    if (vidPre.map[key]) return vidPre.map[key];
+    var url = APIB + "?action=vid&id=" + encodeURIComponent(PLAYID) + "&key=" + key;
+    var p = localVid(key, m.size).then(function(loc){
+      if (loc) return null;
+      return fetchRetry(url, {cache:"no-store"}).then(function(r){ return r.ok ? r.json() : null; }).then(function(man){
+        if (!man || !(man.n >= 1) || man.n > 16) return null;
+        var parts = [], k = 0;
+        function next(){
+          if (k >= man.n) return parts;
+          var idx = k++;
+          return fetchRetry(url + "&i=" + idx, {cache:"no-store"}).then(function(r){ if (!r.ok) throw new Error("part " + r.status); return r.arrayBuffer(); }).then(function(ab){ parts.push(ab); return next(); });
+        }
+        return next();
+      }).then(function(parts){ return parts ? new Blob(parts, {type: m.mime || ""}) : null; });
+    }).catch(function(){ return null; });
+    vidPre.map[key] = p;
+    return p;
+  }
+  function preVids(){
+    if (OWN || !list) return;
+    var q = [];
+    list.forEach(function(sg){ var tv = sg && sg.cfg && sg.cfg.tv; if (!tv || !tv.tapes) return;
+      tv.tapes.forEach(function(t, i){ if (t && t.vid && typeof t.vid === "object" && t.vid.size > 0) q.push({ key: "tv" + i, m: t.vid }); }); });
+    if (!q.length) return;
+    var k = 0;
+    (function step(){ if (k >= q.length) return; var j = q[k++]; preVid(j.key, j.m).then(step, step); })();
+  }
 
   var list = null, t0 = Date.now(), started = false, RESUME = null;
-  function ready(early){ if (!shownGo) { shownGo = true; bdT(P + "ready", PLAYID); bdT(P + "load_" + secB(performance.now() / 1000), PLAYID); }
+  function ready(early){ if (!shownGo) { shownGo = true; preVids(); bdT(P + "ready", PLAYID); bdT(P + "load_" + secB(performance.now() / 1000), PLAYID); }
     if (RESUME) { go.textContent = "接着上次看 · 第 " + (RESUME.i + 1) + " 关"; goAlt.hidden = false; }
     if (early) { if (go.hidden) { msg.textContent = RESUME ? "网络有点慢，可以先接着上次看" : "网络有点慢，可以先开始，后面边看边加载"; go.hidden = false; } return; }
     bar.hidden = true; msg.textContent = RESUME ? "上次看到「" + list[RESUME.i].name + "」，接着看吗？" : "手机竖着拿就行，会自动横过来；记得打开声音"; go.hidden = false; }

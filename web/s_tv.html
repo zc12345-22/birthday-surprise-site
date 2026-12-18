@@ -1208,24 +1208,79 @@ function vDecode(i, cb){
     }).catch(function(){ vBufs[i] = 0; flush(false); });
   } catch(e) { vBufs[i] = 0; flush(false); }
 }
+/* 音画对齐：不再一调用就立刻出声，而是等画面真正在走的那一帧（优先用 requestVideoFrameCallback
+   报出的 mediaTime），把起播点排在 lead 之后，并把 baseLatency + outputLatency 补进音频偏移——
+   声音到扬声器要过这么久，就让音轨提前走这么多内容，出声的时刻正好对上画面。卡顿(waiting)、
+   暂停、切后台、进度跳变都会停声重排；timeupdate 顺带校一次漂移 */
+var vTok = 0, vSync = null, vDriftN = 0, vAlignT = 0;
+function vLat(){ var l = 0; try { l = (vC.baseLatency || 0) + (vC.outputLatency || 0); } catch(e) {} return l > 0 ? Math.min(l, .6) : 0; }
+function vReady(i){
+  var v = U.pvid;
+  return !!(PH === "play" && curTape === i && PJ.open && v && !v.paused && !v.ended && !vAB && v.readyState >= 2);
+}
+function vStartAt(i, vt){
+  var buf = vBufs[i];
+  if (!buf || !vC || !vG || vAB) return false;
+  try {
+    var lat = vLat(), lead = vC.state === "running" ? .06 : 0;
+    var when = vC.currentTime + lead, off = vt + lead + lat;
+    if (off >= buf.duration - .03) return false;
+    if (off < 0) off = 0;
+    var b = vC.createBufferSource();
+    b.buffer = buf; b.connect(vG);
+    b.start(when, off);
+    vAB = b; vSync = { i: i, when: when, off: off }; vDriftN = 0;
+    return true;
+  } catch(e) { vAB = null; vSync = null; return false; }
+}
+function vAnchor(i, tok){
+  var v = U.pvid;
+  vSync = { i: i, pend: 1 };
+  if (typeof v.requestVideoFrameCallback === "function"){
+    var done = 0, id = 0;
+    id = v.requestVideoFrameCallback(function(now, md){
+      if (done) return; done = 1; clearTimeout(vAlignT);
+      if (tok !== vTok || !vSync || !vSync.pend || !vReady(i)) return;
+      vStartAt(i, md && typeof md.mediaTime === "number" && md.mediaTime >= 0 ? md.mediaTime : v.currentTime);
+    });
+    /* 个别内核注册了回调却迟迟不给（画面被隐藏/降频）：0.35 秒没等到就按 currentTime 对齐 */
+    vAlignT = setTimeout(function(){
+      if (done) return; done = 1;
+      try { if (v.cancelVideoFrameCallback) v.cancelVideoFrameCallback(id); } catch(e) {}
+      if (tok !== vTok || !vSync || !vSync.pend || !vReady(i)) return;
+      vStartAt(i, v.currentTime);
+    }, 350);
+  } else {
+    vStartAt(i, v.currentTime);
+  }
+}
 function stopVidAB(){
+  vTok++; clearTimeout(vAlignT);
   if (vAB){ try { vAB.onended = null; vAB.stop(); } catch(e) {} try { vAB.disconnect(); } catch(e) {} vAB = null; }
+  vSync = null; vDriftN = 0;
 }
 function startVidAB(i){
+  if (vSync && vSync.i === i) return;   /* 已经在播或正在等对齐 */
   stopVidAB();
+  var tok = vTok;
   vDecode(i, function(ok){
-    var v = U.pvid;
+    if (tok !== vTok) return;
     if (!ok){ vFallbackPlay(i); return; }
-    if (PH !== "play" || curTape !== i || !PJ.open || !v || v.paused || v.ended || vAB) return;
-    try {
-      var buf = vBufs[i], off = Math.max(0, v.currentTime);
-      if (off >= buf.duration - .03) return;
-      var b = vC.createBufferSource();
-      b.buffer = buf; b.connect(vG);
-      b.start(0, off);
-      vAB = b;
-    } catch(e) {}
+    if (!vReady(i)) return;
+    vAnchor(i, tok);
   });
+}
+function vReSync(i){ stopVidAB(); startVidAB(i); }
+function vDrift(){
+  if (!vAB || !vSync || !vSync.when || !vC || vC.state !== "running") return;
+  var v = U.pvid;
+  if (PH !== "play" || !v || v.paused || v.ended || curTape !== vSync.i) return;
+  var ct = vC.currentTime;
+  if (ct < vSync.when) return;
+  /* 此刻耳朵听到的内容时间（音轨在图时间 ct - lat 渲染的那一格）和画面内容时间之差 */
+  var err = (vSync.off + (ct - vLat() - vSync.when)) - v.currentTime;
+  if (err > -.28 && err < .28){ vDriftN = 0; return; }
+  if (++vDriftN >= 2 || err > .6 || err < -.6){ var i = vSync.i; vDriftN = 0; vReSync(i); }
 }
 /* 解不了音轨的内核：退回元素出声（同上一版行为，微信可能打断一次背景乐） */
 function vFallbackPlay(i){
@@ -1594,6 +1649,17 @@ function bindInputs(){
   U.pvid.addEventListener("pause", function(){
     if (PH === "play") stopVidAB();
   });
+  /* 画面真正开始走/卡顿后恢复：按此刻显示的帧重新对齐音轨；卡顿时先把声音停住，免得音画越走越远 */
+  U.pvid.addEventListener("playing", function(){
+    if (PH === "play" && curTape >= 0) startVidAB(curTape);
+  });
+  U.pvid.addEventListener("waiting", function(){
+    if (PH === "play") stopVidAB();
+  });
+  U.pvid.addEventListener("seeked", function(){
+    if (PH === "play" && curTape >= 0 && vAB) vReSync(curTape);
+  });
+  U.pvid.addEventListener("timeupdate", vDrift);
   document.addEventListener("visibilitychange", function(){
     if (document.hidden) stopVidAB();
     else if (PH === "play" && curTape >= 0 && U.pvid && !U.pvid.paused) startVidAB(curTape);
@@ -1701,7 +1767,9 @@ function loadVids(done){
   } catch(e){ clearTimeout(cap); fin(); }
 }
 
-/* ---------- 链接里带的视频：cfg 只有 vid 标记，字节在分享接口（?action=vid）里按分片存，播放时取回拼成一个 Blob ---------- */
+/* ---------- 链接里带的视频：cfg 只有 vid 标记，字节在分享接口（?action=vid）里按分片存。
+   链接页（index.html 播放模式）一打开就会在后台把全部视频预取成 Blob（parent.__vidPre），
+   这里先拿现成的；没有（独立打开 / 预取失败）再自己按分片取回拼成 Blob ---------- */
 var RV = {};
 function tvFetch(url, ms){
   var ac = typeof AbortController !== "undefined" ? new AbortController() : null;
@@ -1711,27 +1779,56 @@ function tvFetch(url, ms){
 /* 本机 IndexedDB 里的视频和链接里的标记是同一段（字节数一致）就直接用本机的，省一次下载；否则算「缺」 */
 function localMatches(i){ var d = T[i], v = d && d.vid; return !!(v && v.blob && d.vm && v.blob.size === d.vm.size); }
 function needRemote(i){ return !!(T[i] && T[i].vm && SH && !localMatches(i)); }
-function remoteVid(i){
-  var d = T[i], m = d && d.vm;
-  if (!m || !SH) return Promise.resolve(null);
-  if (RV[i]) return RV[i];
+function tvVidFetch(i, m){
   var base = SH.api + "?action=vid&id=" + encodeURIComponent(SH.id) + "&key=tv" + i;
   function grabPart(k){
     return tvFetch(base + "&i=" + k, 60000).then(function(r){ if (!r.ok) throw new Error("part " + r.status); return r.arrayBuffer(); });
   }
-  var p = tvFetch(base, 20000).then(function(r){ if (!r.ok) throw new Error("meta " + r.status); return r.json(); }).then(function(man){
+  return tvFetch(base, 20000).then(function(r){ if (!r.ok) throw new Error("meta " + r.status); return r.json(); }).then(function(man){
     if (!man || !(man.n >= 1) || man.n > 16) throw new Error("man");
     var parts = [], k = 0;
     function next(){ if (k >= man.n) return parts; return grabPart(k++).then(function(ab){ parts.push(ab); return next(); }); }
     return next();
-  }).then(function(parts){
-    var blob = new Blob(parts, {type: m.mime || ""});
+  }).then(function(parts){ return new Blob(parts, {type: m.mime || ""}); });
+}
+function parentVid(i){
+  try {
+    var pp = window.parent;
+    if (pp && pp !== window && pp.__vidPre && pp.__vidPre.id === SH.id && typeof pp.__vidPre.get === "function") return pp.__vidPre.get("tv" + i) || null;
+  } catch(e) {}
+  return null;
+}
+function remoteVid(i){
+  var d = T[i], m = d && d.vm;
+  if (!m || !SH) return Promise.resolve(null);
+  if (RV[i]) return RV[i];
+  var p = Promise.resolve(parentVid(i)).then(function(blob){
+    if (blob && blob.size === m.size) return blob;
+    return tvVidFetch(i, m);
+  }).then(function(blob){
     var v = { url: URL.createObjectURL(blob), blob: blob, iw: m.iw || 0, ih: m.ih || 0, dur: m.dur || 0 };
     d.vid = v; VID[i] = v;
     return v;
   }).catch(function(){ delete RV[i]; return null; });
   RV[i] = p;
   return p;
+}
+/* 场景一进来（甚至还没走到这关：播放器会把后面的关卡提前藏起来加载）就在后台把链接里还缺的视频按顺序取回拼好，
+   轮到哪盘带子直接能播；父页面已经预取过就是复用同一个 Promise，不会重复下载。取回来顺手把音轨解码也热上 */
+function preVids(){
+  if (!SH) return;
+  var q = [];
+  for (var i = 0; i < NUM; i++) if (needRemote(i)) q.push(i);
+  if (!q.length) return;
+  var k = 0;
+  (function step(){
+    if (k >= q.length) return;
+    var i = q[k++];
+    remoteVid(i).then(function(v){ if (v) preDecode(i); step(); }, step);
+  })();
+}
+function preDecode(i){
+  try { if (window.parent !== window && window.parent.__AC0 && window.parent.__AC0.state === "running") vDecode(i, function(){}); } catch(e) {}
 }
 /* 插进录像机后：这盘带子在链接里标了视频、本机又没有，就等它下载好再起播（最多等 30 秒），
    等不到或下载失败先按已有内容（照片 / 手写卡片）放，不让人干等 */
@@ -1777,7 +1874,7 @@ function boot(){
   if (window.onShow) window.onShow(function(){ setTimeout(start, 30); });
   else start();
 }
-loadVids(function(){ vidsOk = true; gateBoot(); });
+loadVids(function(){ vidsOk = true; gateBoot(); preVids(); });
 if (document.fonts && document.fonts.load){
   document.fonts.load('20px "Long Cang"').then(function(){ fontsOk = true; gateBoot(); }, function(){ fontsOk = true; gateBoot(); });
   setTimeout(function(){ fontsOk = true; gateBoot(); }, 1300);
@@ -1802,7 +1899,8 @@ window.__tv = {
       vw: v.videoWidth, vh: v.videoHeight, vt: +v.currentTime.toFixed(2), vp: v.paused,
       vm: vG ? vMuted : v.muted, vmEl: v.muted, va: !!vG, vrms: vG ? +vRms().toFixed(5) : -1,
       vvol: vG ? +vG.gain.value.toFixed(3) : null,
-      vab: !!vAB, vdec: vBufs[curTape] === 0 ? "fail" : (vBufs[curTape] ? "ok" : (vDecoding[curTape] ? "busy" : "")), vfb: !!vSrc,
+      vab: !!vAB, vpend: !!(vSync && vSync.pend), voff: (vAB && vSync && vC && vSync.when != null && vC.currentTime >= vSync.when) ? Math.round(((vSync.off + (vC.currentTime - vLat() - vSync.when)) - v.currentTime) * 1000) : null,
+      vdec: vBufs[curTape] === 0 ? "fail" : (vBufs[curTape] ? "ok" : (vDecoding[curTape] ? "busy" : "")), vfb: !!vSrc,
       bg: b ? { w: b.videoWidth, h: b.videoHeight, t: +b.currentTime.toFixed(2), p: b.paused, muted: b.muted,
         show: !!b.offsetParent } : null };
   }
