@@ -412,8 +412,9 @@ html.play #fullx{display:none!important}
   </div>
 </div>
 <input type="file" id="picker" accept="image/*" hidden>
-<input type="file" id="tvpick" accept="video/*,image/*,.mp4,.m4v,.mov,.webm,.mkv,.avi,.wmv,.flv,.3gp,.ts,.m2ts,.mpg,.mpeg,.rmvb,.ogv" hidden>
-<audio id="bgm" src="bgm_head.mp3?v=2" preload="auto"></audio>
+<input type="file" id="tvpick" accept="image/*,video/mp4,.mp4" hidden>
+<input type="file" id="bgmpick" accept="audio/*,video/*,.mp3,.m4a,.m4b,.aac,.wav,.flac,.ogg,.opus,.mp4,.m4v,.mov,.webm,.mkv,.avi,.wmv,.flv,.f4v,.3gp,.ts,.m2ts,.mpg,.mpeg,.rmvb,.ogv" hidden>
+<audio id="bgm" preload="auto"></audio>
 <div class="toast" id="toast" role="status"></div>
 
 <script src="api-config.js"></script>
@@ -491,13 +492,25 @@ function pick(key, kind, after){
   pickCb = function(file){ imgPick(file, key, kind, after); };
   $("picker").click();
 }
-/* 录像带那几盘：照片走原来的裁剪流程，视频整段存进浏览器（不动原文件），再截一帧做缩略图 */
+/* 录像带那几盘：照片走原来的裁剪流程；视频只收 MP4（别的格式请用户自己先转成 MP4，见 pickTV），整段存进浏览器（不动原文件），再截一帧做缩略图 */
 var tvCb = null;
 $("tvpick").addEventListener("change", function(){ var f = this.files && this.files[0]; this.value = ""; if (f && tvCb) tvCb(f); });
+function isMp4(file){
+  var n = String((file && file.name) || ""), t = String((file && file.type) || "");
+  if (/\.mp4$/i.test(n)) return 1;
+  return !/\.[a-z0-9]{2,5}$/i.test(n) && /^video\/mp4\b/i.test(t) ? 1 : 0;
+}
 function pickTV(i, after){
   tvCb = function(file){
-    if (/^video\//i.test(file.type || "") || VEXT.test(file.name || "")) storeVid("tv" + i, file, after);
-    else imgPick(file, "tv" + i, "tv", after);
+    var nm = String(file.name || ""), ty = String(file.type || "");
+    if (/^image\//i.test(ty) || /\.(jpe?g|png|webp|gif|bmp|heic|heif|avif)$/i.test(nm)) return imgPick(file, "tv" + i, "tv", after);
+    if (isMp4(file)) return storeVid("tv" + i, file, after);
+    if (/^video\//i.test(ty) || VEXT.test(nm)) {
+      var ex = (/\.([a-z0-9]{2,5})$/i.exec(nm) || [0, ""])[1].toLowerCase();
+      toast("回忆录像带只支持 MP4 格式的视频：这个" + (ex ? " ." + ex + " " : "非 MP4 ") + "文件请你自己先转换成 MP4 再添加（手机相册剪辑导出或格式转换工具都行）");
+      return;
+    }
+    imgPick(file, "tv" + i, "tv", after);
   };
   $("tvpick").click();
 }
@@ -516,9 +529,10 @@ function saveVid(key, rec){
     } catch(e) { res(false); }
   });
 }
-/* 选进来的视频不管什么格式都要能放：浏览器直接认得又不超过 1 分钟的，原样收下；
-   其余的（HEVC / AVI / WMV / MKV… 或超过 1 分钟的）在浏览器里用内置 ffmpeg 转成 H.264 MP4，
+/* 选进来的 MP4 视频：浏览器直接认得又不超过 1 分钟的，原样收下；
+   其余的（浏览器放不了的 MP4，或超过 1 分钟的）在浏览器里用内置 ffmpeg 重新转成 H.264 MP4，
    只取前 1 分钟，转码只在本机进行；转完先验证能播、时长对得上，才存进 IndexedDB。
+   其他格式（MOV / AVI / MKV 等）不收，选的时候会提醒用户自己先转成 MP4（见 pickTV）。
    生成分享地址时，这些视频会随链接一起打包上传（见 shareCard / uploadShareVids） */
 var VID_MAX = 60, VID_MAXB = 900 * 1024 * 1024, FFP = null, VIDBUSY = false;
 function probeVid(blob, ms){
@@ -656,7 +670,7 @@ function storeVid(key, file, after){
     }, function(e){
       if (ended) return;
       console.warn("vid convert failed", e);
-      fail(e && e.message === "load" ? "视频转换组件没加载出来（检查一下网络后再试一次吧）" : "这个视频转不出来（文件可能损坏，或编码太特殊），换一个视频试试吧");
+      fail(e && e.message === "load" ? "视频转换组件没加载出来（检查一下网络后再试一次吧）" : "这个 MP4 转不出来（文件可能损坏，或里面的编码太特殊）：请你自己先用转换工具把它重新转成标准 MP4（H.264）再试试");
     });
   }
   say("正在读取视频…");
@@ -676,6 +690,129 @@ function storeVid(key, file, after){
     convert(0, 0);
   });
 }
+/* ============ 自定义背景乐：用户自己准备好的音频 / 视频，只把里面的声音提取出来 ============
+   版权说明：这里不提供任何音乐，也不帮用户下载；只用用户自己选进来的文件，而且只在本机处理。
+   音频（MP3 / M4A / WAV…）浏览器能直接放的原样收下；视频（MP4 / MOV / WEBM…）或浏览器放不了的音频，
+   用内置 ffmpeg 只取音轨（先把原音轨原样装进 M4A，不行再转成 AAC / MP3），画面不会用到。
+   结果存在 IndexedDB 的 "bgm" 键里；生成分享地址时和视频一样单独上传（key=bgm，见 shareVidList） */
+var BGM_MAXB = 500 * 1024 * 1024, bgmBusy = false, bgmMsgEl = null, bgmLastMsg = "";
+function extOf(name){ return (/\.([a-z0-9]{1,5})$/i.exec(String(name || "")) || [0, "bin"])[1].toLowerCase(); }
+function audMime(file){
+  var t = String((file && file.type) || "").toLowerCase();
+  if (/^audio\//.test(t)) return t;
+  var ex = extOf(file && file.name);
+  return ({mp3:"audio/mpeg", m4a:"audio/mp4", m4b:"audio/mp4", aac:"audio/aac", wav:"audio/wav", wave:"audio/wav", flac:"audio/flac", ogg:"audio/ogg", oga:"audio/ogg", opus:"audio/ogg", weba:"audio/webm", aif:"audio/aiff", aiff:"audio/aiff", amr:"audio/amr", wma:"audio/x-ms-wma"})[ex] || "application/octet-stream";
+}
+function isAudioFile(file){
+  return /^audio\//i.test(String((file && file.type) || "")) || /\.(mp3|m4a|m4b|aac|wav|wave|flac|ogg|oga|opus|weba|aiff?|amr|wma)$/i.test(String((file && file.name) || ""));
+}
+function probeAudio(blob, ms){
+  return new Promise(function(res){
+    var url = URL.createObjectURL(blob), a = document.createElement("audio"), done = 0, t = 0;
+    function fin(r){ if (done) return; done = 1; clearTimeout(t); a.onloadedmetadata = a.onerror = null; try { a.removeAttribute("src"); a.load(); } catch(e) {} try { URL.revokeObjectURL(url); } catch(e) {} res(r); }
+    a.preload = "metadata";
+    a.onloadedmetadata = function(){ fin({ dur: isFinite(a.duration) ? Math.max(0, a.duration) : 0 }); };
+    a.onerror = function(){ fin(null); };
+    t = setTimeout(function(){ fin(null); }, ms || 6000);
+    a.src = url;
+  });
+}
+function ffAudio(file, mode, onPct){
+  var ff = null, inName = "in." + extOf(file.name), outName = mode === "mp3" ? "out.mp3" : "out.m4a";
+  return loadFF().then(function(inst){
+    ff = inst;
+    return file.arrayBuffer();
+  }).then(function(buf){
+    return ff.writeFile(inName, new Uint8Array(buf));
+  }).then(function(){
+    var a = ["-hide_banner", "-nostdin", "-y", "-i", inName, "-vn", "-map", "0:a:0"];
+    if (mode === "copy") a = a.concat(["-c:a", "copy", outName]);
+    else a = a.concat(["-c:a", mode === "mp3" ? "libmp3lame" : "aac", "-b:a", "160k", "-ac", "2", outName]);
+    var lg = [], ph = 0, lh = function(e){
+      var s = e && e.message; if (typeof s === "string") { lg.push(s); if (lg.length > 60) lg.shift(); }
+      var p = e && e.progress; if (onPct && typeof p === "number" && p >= 0 && p <= 1 && Date.now() - ph > 700) { ph = Date.now(); onPct(Math.round(p * 100)); }
+    };
+    function off(){ try { ff.off("log", lh); } catch(e) {} if (onPct) { try { ff.off("progress", lh); } catch(e) {} } }
+    ff.on("log", lh); if (onPct) ff.on("progress", lh);
+    return ff.exec(a).then(function(ret){
+      off();
+      if (ret !== 0) {
+        if (/matches no streams|does not contain any stream|Output file .* does not contain/i.test(lg.join("\n"))) throw new Error("noaudio");
+        throw new Error("ff:" + ret);
+      }
+      return ff.readFile(outName);
+    }, function(e){ off(); throw e; });
+  }).then(function(data){
+    freeFF(ff);
+    return new Blob([data], { type: mode === "mp3" ? "audio/mpeg" : "audio/mp4" });
+  }, function(e){
+    freeFF(ff);
+    throw e;
+  });
+}
+function storeBgm(file, after){
+  function redraw(){ if (after) after(); }
+  if (!file || !file.size) { toast("这个文件是空的，换一个试试"); return; }
+  if (bgmBusy) { toast("上一个背景乐还在处理，等它好了再选下一个"); return; }
+  if (file.size > BGM_MAXB) { toast("这个文件超过 500MB 了——背景乐只要里面的声音，先用剪辑软件把它单独导出成 MP3 再放进来吧"); return; }
+  bgmBusy = true;
+  var ended = 0, tick = 0, msg = "";
+  function say(t){ msg = t; bgmLastMsg = t; toast(t); if (bgmMsgEl && bgmMsgEl.isConnected) bgmMsgEl.textContent = t; }
+  function stop(){ if (ended) return 0; ended = 1; bgmBusy = false; bgmLastMsg = ""; if (tick) { clearInterval(tick); tick = 0; } return 1; }
+  function fail(t){ if (!stop()) return; toast(t); redraw(); }
+  function finish(blob, dur, okword){
+    saveVid("bgm", {kind:"bgm", name:file.name || "背景乐", blob:blob, dur:dur, mime:blob.type || ""}).then(function(ok){
+      stop();
+      if (ok) { bgmUse(IMG.bgm); toast(okword + "（" + fmtDur(dur) + "），生成地址时会一起打包上传"); }
+      else toast("浏览器存储空间不够，这个背景乐没存下来——删掉一些旧的照片或视频再试试");
+      redraw();
+    });
+  }
+  function extract(){
+    say("正在从文件里提取声音（第一次要加载约 31MB 组件，只在这台设备上处理）…");
+    tick = setInterval(function(){ if (msg && !ended) toast(msg); }, 2000);
+    var modes = /\.(mp4|m4v|mov|m4a|aac)$/i.test(String(file.name || "")) ? ["copy", "aac", "mp3"] : ["aac", "mp3"];
+    function attempt(i){
+      var mode = modes[i];
+      return ffAudio(file, mode, function(p){
+        if (ended) return;
+        say((mode === "copy" ? "正在提取里面的声音… " : mode === "mp3" ? "正在把声音转成 MP3… " : "正在把声音转成 M4A… ") + p + "%（只在这台设备上处理）");
+      }).then(function(blob){
+        if (ended) return null;
+        return probeAudio(blob, 6000).then(function(m){
+          if (ended) return null;
+          if (m && m.dur > .05) return {blob:blob, dur:m.dur};
+          if (i + 1 < modes.length) { say("正在换一种方式再试一次…"); return attempt(i + 1); }
+          throw new Error("verify");
+        });
+      }, function(e){
+        if (ended) return null;
+        if (e && (e.message === "load" || e.message === "noaudio")) throw e;
+        if (i + 1 < modes.length) { say("正在换一种方式再试一次…"); return attempt(i + 1); }
+        throw e;
+      });
+    }
+    attempt(0).then(function(r){
+      if (!r || ended) return;
+      say("正在保存背景乐…");
+      finish(r.blob, r.dur, "背景乐提取好了");
+    }, function(e){
+      if (ended) return;
+      console.warn("bgm extract failed", e);
+      fail(e && e.message === "load" ? "背景乐处理组件没加载出来（检查一下网络后再试一次吧）" : e && e.message === "noaudio" ? "这个文件里没有声音（没有音轨），换一个有声音的视频或音频文件试试吧" : "这个文件里的声音提取不出来（文件可能损坏，或格式太特殊），换一个文件试试吧");
+    });
+  }
+  say("正在读取文件…");
+  if (isAudioFile(file)) {
+    var ab = new Blob([file], { type: audMime(file) });
+    probeAudio(ab, 6000).then(function(meta){
+      if (ended) return;
+      if (meta && meta.dur > .05) { finish(ab, meta.dur, "背景乐换好了"); return; }
+      extract();
+    });
+  } else extract();
+}
+$("bgmpick").addEventListener("change", function(){ var f = this.files && this.files[0]; this.value = ""; if (f) storeBgm(f, function(){ redo(); }); });
 function srcRect(rec, asp){ var fw = 1, fh = 1 / asp, s0 = Math.max(fw / rec.iw, fh / rec.ih); var s = s0 * rec.z, sw = fw / s, sh = fh / s;
   var cx = Math.max(sw / 2, Math.min(rec.iw - sw / 2, rec.cx * rec.iw)), cy = Math.max(sh / 2, Math.min(rec.ih - sh / 2, rec.cy * rec.ih)); return [cx - sw / 2, cy - sh / 2, sw, sh]; }
 function cropOut(rec, im, asp, w){ var r = srcRect(rec, asp), c = canvas(w, w / asp); c.getContext("2d").drawImage(im, r[0], r[1], r[2], r[3], 0, 0, c.width, c.height); return c; }
@@ -776,9 +913,11 @@ function coverCfg(){ return Promise.resolve({photo:IMG.cover ? IMG.cover.out : n
 function out(key){ return IMG[key] ? IMG[key].out : null; }
 /* 视频不进分享 JSON：只带一个很小的标记（cfg.tv.tapes[i].vid）；生成链接时把视频原始字节单独上传（单条 ≤ 900MB），对方打开时再按需取回 */
 function vidInfo(key){ var r = IMG[key]; if (!r || r.kind !== "vid" || !r.blob) return undefined; return {size:r.blob.size, dur:Math.round((r.dur || 0) * 100) / 100, iw:r.iw || 0, ih:r.ih || 0, mime:r.blob.type || ""}; }
+/* 自定义背景乐同样不进分享 JSON：只带一个很小的标记（cfg.bgm），生成链接时把提取好的音频字节单独上传（key=bgm） */
+function bgmInfo(){ var r = IMG.bgm; if (!r || r.kind !== "bgm" || !r.blob) return undefined; return {size:r.blob.size, dur:Math.round((r.dur || 0) * 100) / 100, mime:r.mime || r.blob.type || "", name:clean(r.name || "背景乐").slice(0, 60)}; }
 function cfgFor(seg){
   var c = {_tab:seg.tab || ""};
-  if (seg.id === "open") return coverCfg().then(function(v){ if (v) c.cover = v; return c; });
+  if (seg.id === "open") return coverCfg().then(function(v){ if (v) c.cover = v; var b = bgmInfo(); if (b) c.bgm = b; return c; });
   if (seg.id === "pola") { if (out("pola")) { c.pola = out("pola"); c.polaEyes = IMG.pola.eo || null; } }
   if (seg.id === "film") c.film = state.film.map(function(t, i){ return {img:out("film" + i), t:clean(t)}; });
   if (seg.id === "wish") c.wish = state.wish.map(function(w, i){ return clean(w) || DEF.wish[i]; });
@@ -1867,12 +2006,29 @@ function tvTile(i, after){
   t.appendChild(h("span", {class:"cap", text:"照片 / 视频"}));
   return h("div", {class:"tilewrap"}, [t]);
 }
+function bgmBox(){
+  var r = IMG.bgm, st = r && r.kind === "bgm" && r.blob ? r : null;
+  var box = h("div", {class:"sub"}, [h("h3", {text:"背景乐"})]);
+  box.appendChild(h("p", {class:"hint", text:"整站从头到尾都会放这一首背景乐，放完自动从头循环。默认用的是网站自带的一首曲子；想换成自己的，在下面添加文件就行。"}));
+  box.appendChild(h("p", {class:"hint", text:"版权提醒：网站不提供任何音乐下载。请你自己准备好有使用权的音频（自己录的、买了授权的，或明确允许这样使用的），不要放没有版权的歌曲。"}));
+  box.appendChild(h("p", {class:"hint", text:"可以选 MP3、M4A 等音频，也可以直接选 MP4 或其他视频文件（MOV / WEBM 等）——这里只把里面的声音提取出来，画面不会用到；提取只在这台设备上进行。生成地址时，背景乐会一起打包进链接。"}));
+  box.appendChild(h("p", {class:"todo"}, ["现在用的是：", h("b", {text: st ? (r.name || "自定义背景乐") : "默认背景乐"}), st ? "（自定义，" + fmtDur(r.dur) + "）" : ""]));
+  var msg = h("p", {class:"hint"}); if (bgmBusy && bgmLastMsg) msg.textContent = bgmLastMsg; bgmMsgEl = msg;
+  box.appendChild(msg);
+  var pickB = h("button", {type:"button", class:"btn", text: st ? "换一个音频 / 视频文件" : "选音频或视频文件", onclick:function(){ if (bgmBusy) { toast("上一个背景乐还在处理，等它好了再选"); return; } $("bgmpick").click(); }});
+  if (bgmBusy) pickB.disabled = true;
+  var acts = h("div", {class:"seg2"}, [pickB]);
+  if (st) acts.appendChild(h("button", {type:"button", class:"btn ghost danger", text:"恢复默认背景乐", onclick:function(){ if (bgmBusy) return; putImg("bgm", null); bgmClear(); toast("已恢复默认背景乐"); redo(); }}));
+  box.appendChild(acts);
+  return box;
+}
 var PANEL = {
   open:function(p){
     var a = h("input", {id:"f-age", type:"number", min:1, max:120, step:1, inputmode:"numeric"}); a.value = state.age;
     a.addEventListener("input", function(){ var v = Math.round(+a.value); if (!(v >= 1)) return; v = Math.min(120, v); state.age = v; changed(); }); a.addEventListener("blur", function(){ a.value = state.age; });
     p.appendChild(field("寿星今年几岁", "填 1–120 的整数，封面上的银色气球数字会跟着变。", a));
     p.appendChild(h("div", {class:"fld"}, [h("span", {class:"lab", text:"封面照片"}), h("p", {class:"hint", text:"选一张寿星的照片，横的、竖的、方的都可以，会自动放进相机屏幕里。"}), h("div", {class:"tiles"}, [tile("cover", "cover", "选照片")])]));
+    p.appendChild(bgmBox());
   },
   pola:function(p){
     p.appendChild(h("div", {class:"fld"}, [h("span", {class:"lab", text:"拍立得里的照片"}), h("p", {class:"hint", text:"选一张寿星的照片，脸在中间就好。寿星会挑一顶帽子戴上，再剪成一枚花边小圆卡插到蛋糕上。"}), h("div", {class:"tiles"}, [tile("pola", "pola", "选照片")])]));
@@ -1912,7 +2068,7 @@ var PANEL = {
     p.appendChild(field("落款", "信末的署名，显示在右下角。空着就用「爱你的我」。", text("f-ls", Lt.sign, 12, "爱你的我", function(v){ Lt.sign = v; }), 12));
   },
   tv:function(p){
-    p.appendChild(h("p", {class:"hint", text:"五盘回忆带，外加一盘空白带。每一盘可以放一张照片，或是一段视频：播放时画面会从电视里跃出来、在桌面上放大，轻点一下可以跳过。照片也可以先空着——电视里会显示一张手写卡片，以后随时回来补。带子上的名字和日期会印在录像带上，一句话会当字幕出现在画面下方。视频用手机、相机拍的任何格式都行（MP4 / MOV / HEVC / AVI / MKV / WMV 等）：浏览器直接能放的先试，放不了或超过 1 分钟的，会在本机自动转成能放的 MP4（转码只在本机进行）；转完会先检查时长和能不能播，再存进来。为了方便播放，视频最多保留 1 分钟，更长的只留下前 1 分钟。生成地址时，放进去的照片和视频会一起打包上传，对方用手机打开链接也能看到；单个视频不能超过 900MB。"}));
+    p.appendChild(h("p", {class:"hint", text:"五盘回忆带，外加一盘空白带。每一盘可以放一张照片，或是一段视频：播放时画面会从电视里跃出来、在桌面上放大，轻点一下可以跳过。照片也可以先空着——电视里会显示一张手写卡片，以后随时回来补。带子上的名字和日期会印在录像带上，一句话会当字幕出现在画面下方。视频只支持 MP4 格式（.mp4）：MOV / M4V / AVI / MKV / WMV 等其他格式请你自己先用转换工具转成 MP4 再添加，这里不帮忙转格式。为了方便播放，MP4 视频最多保留 1 分钟，更长的只留下前 1 分钟；浏览器直接放不了的 MP4，会在本机试着重新转成能播的 MP4（转码只在本机进行）；转完会先检查时长和能不能播，再存进来。生成地址时，放进去的照片和视频会一起打包上传，对方用手机打开链接也能看到；单个视频不能超过 900MB。"}));
     state.tv.tapes.forEach(function(tp, i){
       p.appendChild(h("div", {class:"sub"}, [h("h3", {text:"第 " + ["一", "二", "三", "四", "五"][i] + " 盘"}),
         h("div", {class:"row"}, [tvTile(i, redo), h("div", {class:"grow"}, [
@@ -2014,18 +2170,48 @@ bgm.addEventListener("pause", function(){
 });
 $("music").addEventListener("click", function(){ bgmOn = !bgmOn; this.textContent = bgmOn ? "音乐：开" : "音乐：关"; this.setAttribute("aria-pressed", bgmOn ? "true" : "false"); if (bgmOn) { bgmTry(); bgmApply(false); } else { try { bgm.pause(); } catch (e) {} } });
 loadState(); pv = new Player($("pv")); $("pv").insertAdjacentHTML("beforeend", '<img class="still" id="still" alt="封面效果" hidden>'); fp = new Player($("fullbox")); draw();
-openDB().then(loadImgs).catch(function(){}).then(function(){ draw(); refresh(true);
+openDB().then(loadImgs).catch(function(){}).then(function(){ if (!PLAYID && IMG.bgm && IMG.bgm.kind === "bgm" && IMG.bgm.blob) bgmUse(IMG.bgm); draw(); refresh(true);
   /* 其余关卡的模板等首屏放出来以后再一个个慢慢拿，不和当前这关抢网速 */
   FIRST.then(function(){ setTimeout(function(){ SEGS.reduce(function(q, s){ return q.then(function(){ return tpl(s.file).catch(function(){}); }); }, Promise.resolve()); }, 2500); }); });
 /* 音乐提前悄悄下载好，第一次点屏幕就能立刻响 */
 /* 音乐分两段：先放开头 22 秒的小文件（很快就能响），完整的那首在后台下好，放到第 22 秒时无缝接上，之后循环完整版 */
-var HEADLEN = 22, FULL = null, onFull = false;
-function toFull(at){ if (onFull) return; onFull = true; var wasOn = !bgm.paused || at != null; bgm.src = FULL || "bgm.mp3?v=2"; bgm.loop = true;
+var HEADLEN = 22, FULL = null, onFull = false, CB = null, bgmFullP = null;
+function toFull(at){ if (onFull || CB) return; onFull = true; var wasOn = !bgm.paused || at != null; bgm.src = FULL || "bgm.mp3?v=2"; bgm.loop = true;
   bgm.addEventListener("loadedmetadata", function f(){ bgm.removeEventListener("loadedmetadata", f); try { bgm.currentTime = at || 0; } catch (e) {} }, false);
   if (wasOn && bgmOn) { var q = bgm.play(); if (q && q.catch) q.catch(function(){}); } }
-bgm.addEventListener("timeupdate", function(){ if (!onFull && FULL && bgm.currentTime > HEADLEN - .35) toFull(bgm.currentTime); });
-bgm.addEventListener("ended", function(){ if (onFull) return; if (FULL) toFull(HEADLEN); else { try { bgm.currentTime = 0; } catch (e) {} if (bgmOn) { var q = bgm.play(); if (q && q.catch) q.catch(function(){}); } } });
-FIRST.then(function(){ return new Promise(function(r){ setTimeout(r, 600); }); }).then(function(){ return fetchRetry("bgm.mp3?v=2", null, 4); }).then(function(r){ if (!r.ok) throw new Error("bgm"); return r.blob(); }).then(function(b){ FULL = URL.createObjectURL(b); if (bgm.paused && !onFull && bgm.currentTime < .1) toFull(null); }).catch(function(){});
+/* 自定义背景乐（CB）：用户自己选进来的音频/视频里提取出来的声音，放完从头循环；CB 为空时用默认那首 */
+function bgmUse(rec){
+  if (!rec || !rec.blob) return;
+  var old = CB && CB.url;
+  var url = ""; try { url = URL.createObjectURL(rec.blob); } catch (e) {}
+  CB = {url:url, blob:rec.blob, name:clean(rec.name || "背景乐"), dur:rec.dur || 0, mime:rec.mime || rec.blob.type || ""};
+  onFull = true;
+  try { bgm.loop = true; bgm.src = url; bgm.load(); } catch (e) {}
+  if (old) { try { URL.revokeObjectURL(old); } catch (e) {} }
+  if (bgmOn) bgmTry();
+}
+function bgmClear(){
+  var old = CB && CB.url;
+  CB = null;
+  if (FULL) { onFull = true; bgm.loop = true; bgm.src = FULL; }
+  else { onFull = false; bgm.loop = false; bgm.src = "bgm_head.mp3?v=2"; }
+  try { bgm.load(); } catch (e) {}
+  if (old) { try { URL.revokeObjectURL(old); } catch (e) {} }
+  if (bgmOn) bgmTry();
+  bgmLoadFull();
+}
+/* 默认那首完整版在后台悄悄下好，放到第 22 秒时接上；用着自定义背景乐时不下 */
+function bgmLoadFull(){
+  if (FULL || bgmFullP || CB) return;
+  var p = FIRST.then(function(){ return new Promise(function(r){ setTimeout(r, 600); }); }).then(function(){ if (CB) return null; return fetchRetry("bgm.mp3?v=2", null, 4); }).then(function(r){ if (!r || CB) return null; if (!r.ok) throw new Error("bgm"); return r.blob(); }).then(function(b){ if (!b || CB) return null; FULL = URL.createObjectURL(b); if (bgm.paused && !onFull && bgm.currentTime < .1) toFull(null); }).catch(function(){}).then(function(){ if (bgmFullP === p) bgmFullP = null; });
+  bgmFullP = p;
+}
+/* 默认开头小文件：配置台一进来就设好；播放模式先不设，等确定链接里没有自定义背景乐再设，免得白下一遍 */
+function bgmDefault(){ if (CB) return; onFull = false; bgm.loop = false; try { bgm.src = "bgm_head.mp3?v=2"; bgm.load(); } catch (e) {} }
+if (!/[?&]s=[A-Za-z0-9]{6,16}/.test(location.search)) bgmDefault();   /* 播放模式（?s=…）先不设，等 preBgm 确定没有自定义背景乐再设 */
+bgmLoadFull();
+bgm.addEventListener("timeupdate", function(){ if (!onFull && !CB && FULL && bgm.currentTime > HEADLEN - .35) toFull(bgm.currentTime); });
+bgm.addEventListener("ended", function(){ if (onFull || CB) return; if (FULL) toFull(HEADLEN); else { try { bgm.currentTime = 0; } catch (e) {} if (bgmOn) { var q = bgm.play(); if (q && q.catch) q.catch(function(){}); } } });
 
 /* ==== 生成链接 BEGIN（小红书小工具版打包时会整段去掉：小工具不能联网） ====
    网页版放在周周的 Cloudflare 上：最后一步「生成链接」把每一关算好的配置（含压缩后的照片）上传，得到 /?s=随机码 的链接；视频不进 JSON，拿到 id 后再把原始字节单独上传（单个 ≤ 900MB），30 天后自动删除。
@@ -2047,9 +2233,10 @@ function shareData(){
 var SHARED_KEY = "bday_shared_v1";
 function sharedGet(){ try { var v = JSON.parse(localStorage.getItem(SHARED_KEY) || "null"); if (v && v.u) return v; } catch (e) {} return state.lastLink && state.lastLink.u ? state.lastLink : null; }
 function sharedSet(v){ try { localStorage.setItem(SHARED_KEY, JSON.stringify(v)); } catch (e) {} state.lastLink = v; saveState(); }
-/* 视频不进分享 JSON（cfg 里只带一个很小的 vid 标记）：create 拿到 id 之后，把每一盘视频的原始字节 POST 上去（单条 ≤ 900MB），对方打开时再按需取回 */
-function shareVidList(d){ var list = [];
+/* 视频和自定义背景乐不进分享 JSON（cfg 里只带很小的 vid / bgm 标记）：create 拿到 id 之后，把每一盘视频的原始字节、提取好的背景乐音频 POST 上去（单条 ≤ 900MB），对方打开时再按需取回 */
+function shareVidList(d){ var list = [], bgmDone = 0;
   ((d && d.segs) || []).forEach(function(sg){
+    if (!bgmDone && sg.cfg && sg.cfg.bgm && sg.cfg.bgm.size > 0 && IMG.bgm && IMG.bgm.kind === "bgm" && IMG.bgm.blob) { bgmDone = 1; list.push({key:"bgm", name:"背景乐", blob:IMG.bgm.blob}); }
     var tp = sg.cfg && sg.cfg.tv && sg.cfg.tv.tapes; if (!tp || !tp.forEach) return;
     tp.forEach(function(t, i){ if (!t || !t.vid) return; var r = IMG["tv" + i]; if (r && r.kind === "vid" && r.blob) list.push({key:"tv" + i, name:t.label || "", blob:r.blob}); });
   });
@@ -2067,10 +2254,11 @@ function uploadVid(id, it, tries){
   }, function(){ if (tries > 0) return uploadVid(id, it, tries - 1); throw new Error("vid_err:net"); });
 }
 function uploadShareVids(id, d, onProg){
-  var list = shareVidList(d), i = 0;
+  var list = shareVidList(d), i = 0, vn = 0, vt = 0;
+  list.forEach(function(it){ if (it.key !== "bgm") vt++; });
   function step(){ if (i >= list.length) return Promise.resolve();
-    var it = list[i], n = ++i;
-    onProg("正在上传视频 " + n + "/" + list.length + "（约 " + Math.max(1, Math.round(it.blob.size / 1048576)) + " MB），先别关页面…");
+    var it = list[i++], mb = Math.max(1, Math.round(it.blob.size / 1048576));
+    onProg((it.key === "bgm" ? "正在上传自定义背景乐（约 " + mb + " MB）" : "正在上传视频 " + (++vn) + "/" + vt + "（约 " + mb + " MB）") + "，先别关页面…");
     return uploadVid(id, it, 1).then(step); }
   return step();
 }
@@ -2078,7 +2266,7 @@ function shareCard(panel){
   var box = h("div", {class:"card share"}), st = h("p", {class:"hint"}), out = h("div", {class:"sharebox", hidden:true});
   var btn = h("button", {type:"button", class:"btn pri", text:"生成地址"});
   box.appendChild(h("h2", null, [h("span", {text:"生成地址，发给 TA"})]));
-  box.appendChild(h("p", {class:"hint", text:"把现在配好的整个网站生成一个地址。TA 用手机打开就能从头看到尾，不会看到配置页面。照片和视频会一起打包进链接（单个视频不超过 900MB）。"}));
+  box.appendChild(h("p", {class:"hint", text:"把现在配好的整个网站生成一个地址。TA 用手机打开就能从头看到尾，不会看到配置页面。照片、视频和自定义背景乐会一起打包进链接（单个视频不超过 900MB）。"}));
   function showLink(u){ out.innerHTML = ""; out.hidden = false;
     var inp = h("input", {type:"text", readonly:true, value:u, "aria-label":"地址"}); inp.addEventListener("focus", function(){ inp.select(); });
     var cp = h("button", {type:"button", class:"btn", text:"复制地址", onclick:function(){ bdT("c_copy"); var done = function(){ cp.textContent = "已复制 ✓"; setTimeout(function(){ cp.textContent = "复制地址"; }, 1600); };
@@ -2181,6 +2369,49 @@ if (PLAYID) (function(){
     vidPre.map[key] = p;
     return p;
   }
+  /* 链接里带的背景乐（cfg.bgm 标记）：本机有同一段（字节数一致）就用本机的，没有就从链接按分片取回；取到就换成自定义背景乐，取不到就还是放默认的那首 */
+  function localBgm(size){
+    return new Promise(function(res){
+      var done = 0, fin = function(v){ if (!done) { done = 1; res(v); } };
+      try {
+        var rq = indexedDB.open("bdaykit", 1);
+        rq.onupgradeneeded = function(){ try { rq.result.createObjectStore("img"); } catch(e) {} };
+        rq.onerror = function(){ fin(null); };
+        rq.onsuccess = function(){
+          var db = rq.result;
+          try {
+            var g = db.transaction("img").objectStore("img").get("bgm");
+            g.onsuccess = function(){ var r = g.result; try { db.close(); } catch(e) {} fin(r && r.kind === "bgm" && r.blob && r.blob.size === size ? r : null); };
+            g.onerror = function(){ try { db.close(); } catch(e) {} fin(null); };
+          } catch(e){ try { db.close(); } catch(x) {} fin(null); }
+        };
+        setTimeout(function(){ fin(null); }, 1500);
+      } catch(e){ res(null); }
+    });
+  }
+  function preBgm(m){
+    if (vidPre.map.bgm) return vidPre.map.bgm;
+    var url = APIB + "?action=vid&id=" + encodeURIComponent(PLAYID) + "&key=bgm";
+    var p = localBgm(m.size).then(function(loc){
+      if (loc) return loc.blob;
+      return fetchRetry(url, {cache:"no-store"}).then(function(r){ return r.ok ? r.json() : null; }).then(function(man){
+        if (!man || !(man.n >= 1) || man.n > 999) return null;
+        var parts = [], k = 0;
+        function next(){
+          if (k >= man.n) return parts;
+          var idx = k++;
+          return fetchRetry(url + "&i=" + idx, {cache:"no-store"}).then(function(r){ if (!r.ok) throw new Error("part " + r.status); return r.arrayBuffer(); }).then(function(ab){ parts.push(ab); return next(); });
+        }
+        return next();
+      }).then(function(parts){ return parts ? new Blob(parts, {type: m.mime || ""}) : null; });
+    }).then(function(b){
+      if (!b) { bgmDefault(); return null; }
+      bgmUse({blob:b, name:m.name || "背景乐", dur:m.dur || 0, mime:m.mime || b.type || ""});
+      return b;
+    }).catch(function(){ bgmDefault(); return null; });
+    vidPre.map.bgm = p;
+    return p;
+  }
   function preVids(){
     if (OWN || !list) return;
     var q = [];
@@ -2191,7 +2422,7 @@ if (PLAYID) (function(){
     (function step(){ if (k >= q.length) return; var j = q[k++]; preVid(j.key, j.m).then(step, step); })();
   }
 
-  var list = null, t0 = Date.now(), started = false, RESUME = null;
+  var list = null, t0 = Date.now(), started = false, RESUME = null, BGM = null;
   function ready(early){ if (!shownGo) { shownGo = true; preVids(); bdT(P + "ready", PLAYID); bdT(P + "load_" + secB(performance.now() / 1000), PLAYID); }
     if (RESUME) { go.textContent = "接着上次看 · 第 " + (RESUME.i + 1) + " 关"; goAlt.hidden = false; }
     if (early) { if (go.hidden) { msg.textContent = RESUME ? "网络有点慢，可以先接着上次看" : "网络有点慢，可以先开始，后面边看边加载"; go.hidden = false; } return; }
@@ -2200,6 +2431,7 @@ if (PLAYID) (function(){
     list = (d.segs || []).map(function(x, xi){ var cnt = 0; for (var k = 0; k < xi; k++) if (d.segs[k].id === x.id) cnt++; var cands = SEGS.filter(function(sg){ return sg.id === x.id; }); var base = cands[Math.min(cnt, cands.length - 1)] || {}; var sg = {}; Object.keys(base).forEach(function(k){ sg[k] = base[k]; }); Object.keys(x).forEach(function(k){ sg[k] = x[k]; }); return sg; });
     if (!list.length) throw new Error("gone");
     RESUME = loadResume(list);
+    BGM = null; (d.segs || []).forEach(function(x){ var b = x && x.cfg && x.cfg.bgm; if (!BGM && b && typeof b === "object" && b.size > 0) BGM = b; });
     cfgFor = function(sg){ return Promise.resolve(sg.cfg || {_tab:sg.tab || ""}); };
     /* 关卡里的图片偶尔下载失败（网不稳）：隔一会儿自动重新下载，最多 3 次 */
     var IMGRETRY = '<script>document.addEventListener("error",function(e){var t=e.target;if(!t||t.tagName!=="IMG"||!t.src||/^data:/.test(t.src))return;var n=+(t.getAttribute("data-rt")||0);if(n>=3)return;t.setAttribute("data-rt",n+1);setTimeout(function(){var s=t.src;t.src="";t.src=s;},1500*(n+1));},true);<\/script>';
@@ -2208,8 +2440,10 @@ if (PLAYID) (function(){
     return MAN;
   }).then(function(man){
     var startI = RESUME ? RESUME.i : 0, seq = list.slice(startI).concat(list.slice(0, startI)), first = seq.slice(0, 2), rest = seq.slice(2);
+    var bj = BGM ? function(){ return preBgm(BGM); } : function(){ bgmDefault(); return grab("bgm_head.mp3?v=2"); };
     var jobs = first.map(function(sg){ return function(){ return tpl(sg.file); }; })
-      .concat(filesFor(man, first).concat(["bgm_head.mp3?v=2"]).map(function(u){ return function(){ return grab(u); }; }));
+      .concat(filesFor(man, first).map(function(u){ return function(){ return grab(u); }; }))
+      .concat([bj]);
     var n = jobs.length, k = 0; msg.textContent = "正在准备惊喜…"; bar.hidden = false;
     var slow = setTimeout(function(){ if (go.hidden) msg.textContent = "网络有点慢，再等一下下…"; }, 12000);
     var early = setTimeout(function(){ ready(true); }, 40000);
