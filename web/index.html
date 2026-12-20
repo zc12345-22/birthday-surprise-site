@@ -2079,7 +2079,7 @@ var PANEL = {
         field("背面的留言", "点一下带子会翻到背面；这句话会手写在背面的标签上，最多 30 个字。空着就用默认的。", text("f-tvback" + i, tp.back, 30, DEF.tv.tapes[i].back, function(v){ tp.back = v; }), 30)
       ]));
     });
-    p.appendChild(h("p", {class:"hint", text:"五盘回忆带散放在电视左右两边：点一下，带子会翻到背面，背面的留言会放大给你看；再点一下才插进录像机。最后那盘「今」是压轴的，前面五盘没看完之前点它，会被轻轻拦下。照片和视频都会在生成地址时一起打包进链接（单个视频不超过 900MB），对方打开链接也能看到；链接 30 天后自动删除。第三盘（旅行）没放照片或视频时，会展开一张手写卡片。"}));
+    p.appendChild(h("p", {class:"hint", text:"五盘回忆带散放在电视左右两边：点一下，带子会翻到背面，背面的留言会放大给你看；再点一下才插进录像机。最后那盘「今」是压轴的，前面五盘没看完之前点它，会被轻轻拦下。照片和视频都会在生成地址时一起打包进链接（单个视频不超过 900MB），对方打开链接也能看到；链接永久有效，不会过期。第三盘（旅行）没放照片或视频时，会展开一张手写卡片。"}));
     p.appendChild(field("带子里的手写留言", "第三盘（旅行）没放照片时，卡片上的手写留言。空着就用默认的。", text("f-tvnote", state.tv.note, 60, DEF.tv.note, function(v){ state.tv.note = v; }, true), 60));
     p.appendChild(field("「录今天」里的一句话", "最后那盘空白带录下的今天；日期会自动用当天的日期。", text("f-tvtoday", state.tv.today, 46, DEF.tv.today, function(v){ state.tv.today = v; }, true), 46));
     p.appendChild(field("结尾的一句话", "录完退带后，留在蓝色画面上的一行小字。最多 16 个字。", text("f-tvend", state.tv.end, 16, DEF.tv.end, function(v){ state.tv.end = v; }), 16));
@@ -2214,9 +2214,9 @@ bgm.addEventListener("timeupdate", function(){ if (!onFull && !CB && FULL && bgm
 bgm.addEventListener("ended", function(){ if (onFull || CB) return; if (FULL) toFull(HEADLEN); else { try { bgm.currentTime = 0; } catch (e) {} if (bgmOn) { var q = bgm.play(); if (q && q.catch) q.catch(function(){}); } } });
 
 /* ==== 生成链接 BEGIN（小红书小工具版打包时会整段去掉：小工具不能联网） ====
-   网页版放在周周的 Cloudflare 上：最后一步「生成链接」把每一关算好的配置（含压缩后的照片）上传，得到 /?s=随机码 的链接；视频不进 JSON，拿到 id 后再把原始字节单独上传（单个 ≤ 900MB），30 天后自动删除。
+   网页版放在周周的 Cloudflare 上：最后一步「生成链接」把每一关算好的配置（含压缩后的照片）上传，得到 /?s=随机码 的链接；视频不进 JSON，拿到 id 后再把原始字节单独上传（单个 ≤ 900MB）。分享永久保存，不会过期。
    对方打开链接 = 同一个页面的「播放模式」：不显示配置界面，点一下开始，全屏从头放到尾。 */
-var SHARE_DAYS = 30, PLAYID = (function(){ var m = /[?&]s=([A-Za-z0-9]{6,16})/.exec(location.search); return m ? m[1] : null; })();
+var PLAYID = (function(){ var m = /[?&]s=([A-Za-z0-9]{6,16})/.exec(location.search); return m ? m[1] : null; })();
 var APIB = window.BDAY_API || "functions/v1/app";
 /* 本地版：不再上报任何统计事件（原站埋点已移除，保留空函数以兼容既有调用） */
 window.bdT = function(){};
@@ -2273,18 +2273,18 @@ function shareCard(panel){
       if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(u).then(done, function(){ inp.select(); document.execCommand("copy"); done(); }); else { inp.select(); document.execCommand("copy"); done(); } }});
     out.appendChild(inp); out.appendChild(h("div", {class:"row"}, [cp, h("a", {class:"btn", href:u, target:"_blank", rel:"noopener", text:"打开看看", onclick:function(){ bdT("c_openlink"); }})]));
     out.appendChild(h("p", {class:"hint", text:"发到微信后，TA 直接点开就行；如果打不开或没有声音，让 TA 点右上角「···」选「在浏览器打开」。"})); }
-  box.appendChild(h("p", {class:"hint warn", text:"注意：每次生成都是一个新地址；改了内容要重新生成，旧地址不会跟着更新。生成前先点右上角「从头预览整站」检查一遍。地址 " + SHARE_DAYS + " 天后自动删除。"}));
+  box.appendChild(h("p", {class:"hint warn", text:"注意：每次生成都是一个新地址；改了内容要重新生成，旧地址不会跟着更新。生成前先点右上角「从头预览整站」检查一遍。地址永久有效，不会过期。"}));
   box.appendChild(btn); box.appendChild(st); box.appendChild(out);
   var had = sharedGet();
-  if (had) { var left = Math.ceil((had.t + SHARE_DAYS * 864e5 - Date.now()) / 864e5); showLink(had.u);
-    st.textContent = left > 0 ? "上次生成的地址（还能用 " + left + " 天）。改了内容可以再生成一个新地址：" : "上次生成的地址已经过期了，再生成一个新地址吧。"; }
+  if (had) { showLink(had.u);
+    st.textContent = "上次生成的地址（永久有效）。改了内容可以再生成一个新地址："; }
   btn.addEventListener("click", function(){ bdT("c_gen_click"); btn.disabled = true; st.textContent = "正在打包照片和文字…";
     var D = null;
     shareData().then(function(d){ D = d; var body = JSON.stringify(d); st.textContent = "正在上传文字和照片（约 " + Math.max(1, Math.round(body.length / 1048576)) + " MB）…";
       return fetch(APIB + "?action=create", {method:"POST", headers:{"content-type":"application/json"}, body:body}); })
       .then(function(r){ return r.json().then(function(j){ if (!r.ok) throw new Error(j && j.error || r.status); return j; }); })
       .then(function(j){ return uploadShareVids(j.id, D, function(msg){ st.textContent = msg; }).then(function(){ return j; }); })
-      .then(function(j){ var u = location.origin + location.pathname.replace(/[^/]*$/, "") + "?s=" + j.id; sharedSet({u:u, t:Date.now()}); bdT("c_gen_ok"); genDone(); btn.disabled = false; showLink(u); st.textContent = "生成好了！把下面的地址发给 TA（" + SHARE_DAYS + " 天内有效）。"; })
+      .then(function(j){ var u = location.origin + location.pathname.replace(/[^/]*$/, "") + "?s=" + j.id; sharedSet({u:u, t:Date.now()}); bdT("c_gen_ok"); genDone(); btn.disabled = false; showLink(u); st.textContent = "生成好了！把下面的地址发给 TA（永久有效，不会过期）。"; })
       .catch(function(e){ var m = String(e && e.message || e), kind = /too_big/.test(m) ? "big" : /^vid_/.test(m) ? "vid" : /fetch|network|load|net/i.test(m) ? "net" : "other";
         bdT("c_genfail_" + kind, null, true); btn.disabled = false;
         st.textContent = kind === "big" ? "照片太多太大了，删掉几张再试试。" : /^vid_big/.test(m) ? "视频太大了：单个视频最大 900MB，换个小一点的视频再生成。" : /^vid_err:/.test(m) ? "视频没传上去（" + (m === "vid_err:net" ? "网络不稳" : m.replace(/^vid_err:/, "")) + "），检查一下网络再点一次。" : "没生成成功（" + (e && e.message || "网络问题") + "），等一下再点一次。"; }); });
@@ -2454,7 +2454,7 @@ if (PLAYID) (function(){
         var later = rest.map(function(sg){ return function(){ return tpl(sg.file).then(null, function(){}); }; })
           .concat(filesFor(man, rest).filter(function(u){ return !got[u]; }).map(function(u){ return function(){ return grab(u); }; }));
         return pool(later, 3); });
-  }).catch(function(e){ bdT(P + "fail_" + (/gone/.test(String(e)) ? "gone" : "net"), PLAYID); msg.textContent = /gone/.test(String(e)) ? "这个链接已经失效了（链接生成 " + SHARE_DAYS + " 天后会自动删除）。" : "网络有点慢，没打开。刷新一下再试试。"; bar.hidden = true; });
+  }).catch(function(e){ bdT(P + "fail_" + (/gone/.test(String(e)) ? "gone" : "net"), PLAYID); msg.textContent = /gone/.test(String(e)) ? "这个链接打不开了（地址不完整，或者分享的内容已经不在了）。" : "网络有点慢，没打开。刷新一下再试试。"; bar.hidden = true; });
   function startAt(i){ if (started || !list) return; started = true; bdT(P + "start", PLAYID); acUnlock(); bgmTry(); cover.parentNode.removeChild(cover); openFull(list, i); }
   go.addEventListener("click", function(){ startAt(RESUME ? RESUME.i : 0); });
   goAlt.addEventListener("click", function(){ startAt(0); });
